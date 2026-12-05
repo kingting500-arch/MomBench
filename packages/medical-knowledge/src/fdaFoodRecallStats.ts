@@ -1,0 +1,98 @@
+import type { FoodSafetyItem } from '@mombench/shared-contract';
+
+/**
+ * Real FDA Food Enforcement & CAERS Recall Evidence (mined offline from BigQuery
+ * `bigquery-public-data.fda_food.food_enforcement` + `food_events`, translated via GCP Cloud Translation V2).
+ */
+export const FDA_FOOD_RECALL_BUCKETS: Record<string, string> = {
+  "soft_cheese_raw_milk": "**FDA 食品安全真实召回统计（`软奶酪与未经巴氏杀菌生乳` · BigQuery `fda_food.food_enforcement`）**：累计检出 **205 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **180 起**）。\n- **主要风险构成**：Listeria monocytogenes **134 起**（Class I 115 起，最新至 2026-08-25）；Salmonella **39 起**（Class I 37 起，最新至 2025-05-21）；E. coli **30 起**（Class I 27 起，最新至 2026-10-14）。\n- **近期真实召回案例**（`2026-08-25` · `Class I`）：Mon Sire Brie，法国软熟奶酪，1公斤，纸盒包装，塑料羊皮纸包裹，每盒2个，需冷藏…… — 该公司接到其布里奶酪供应商的通知，称样品检测结果显示存在单核细胞增生李斯特菌。\n- **孕妈实操护盾**：只喝明确标注「巴氏杀菌」或「超高温灭菌 UHT」乳制品；软奶酪（布里/蓝纹/羊乳酪）除非高温烤至冒泡熟透否则坚决不冷吃！",
+  "precut_fruit_salad": "**FDA 食品安全真实召回统计（`预切果盒 / 哈密瓜 / 袋装即食沙拉` · BigQuery `fda_food.food_enforcement`）**：累计检出 **536 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **384 起**）。\n- **主要风险构成**：Listeria monocytogenes **234 起**（Class I 181 起，最新至 2025-12-12）；Salmonella **177 起**（Class I 175 起，最新至 2026-08-07）；Other High-Risk Pathogen **103 起**（Class I 15 起，最新至 2026-07-17）。\n- **近期真实召回案例**（`2025-12-12` · `Class II`）：蘑菇菠菜莎莎酱玉米粉蒸肉，不含乳制品。配料：有机玉米粉、蘑菇、菠菜、西红柿、洋葱、墨西哥辣椒、非氢化……— 可能受到生物危害（单核细胞增生李斯特菌）的污染。\n- **孕妈实操护盾**：绝不吃超市冷柜预切果切拼盘与袋装即食沙拉！买整瓜整果回家先流水刷洗外皮再现切现吃，绿叶菜优先高温炒焯熟吃。",
+  "enoki_mushroom": "**FDA 食品安全真实召回统计（`金针菇（Enoki Mushroom）` · BigQuery `fda_food.food_enforcement`）**：累计检出 **34 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **34 起**）。\n- **主要风险构成**：Listeria monocytogenes **34 起**（Class I 34 起，最新至 2026-05-14）。\n- **近期真实召回案例**（`2026-05-14` · `Class I`）：金针菇，净重 150 克；韩国产品；由 IQ Produce 经销 UPC：8809316 814286 — 佛罗里达州卫生部采集的进口金针菇样品经检测发现含有单核细胞增生李斯特菌。\n- **孕妈实操护盾**：生鲜金针菇 100% 属 Class I 高危李斯特菌召回品类！切忌凉拌或火锅轻涮，务必沸水滚煮 ≥3–5 分钟彻底熟透，切过金针菇的刀具砧板立即热洗！",
+  "deli_cold_cuts": "**FDA 食品安全真实召回统计（`冷切熟食 / 火腿肠 / 萨拉米 / 热狗` · BigQuery `fda_food.food_enforcement`）**：累计检出 **645 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **569 起**）。\n- **主要风险构成**：Listeria monocytogenes **506 起**（Class I 457 起，最新至 2026-11-06）；Salmonella **110 起**（Class I 96 起，最新至 2026-09-30）；E. coli **12 起**（Class I 10 起，最新至 2025-10-27）。\n- **近期真实召回案例**（`2026-11-06` · `Class I`）：Fresh To You 香肠、鸡蛋和奶酪饼干三明治，净重 4.6 盎司（131 克）。— 可能受到单核细胞增生李斯特菌污染。\n- **孕妈实操护盾**：所有冷链熟肉、火腿、培根、热狗肠和熟食店卤肉，必须重新彻底加热至中心 ≥75°C 滚烫冒蒸汽后再入口！",
+  "smoked_fish_seafood": "**FDA 食品安全真实召回统计（`冷熏三文鱼 / 刺身 / 生冷海鲜寿司` · BigQuery `fda_food.food_enforcement`）**：累计检出 **547 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **410 起**）。\n- **主要风险构成**：Listeria monocytogenes **324 起**（Class I 286 起，最新至 2026-10-06）；Salmonella **133 起**（Class I 107 起，最新至 2025-05-21）；Clostridium botulinum **74 起**（Class I 12 起，最新至 2026-10-26）。\n- **近期真实召回案例**（`2026-10-06` · `Class I`）：Starfish Seafood 冷熏挪威三文鱼——受单核细胞增生李斯特菌污染\n- **孕妈实操护盾**：严禁任何冷熏鱼片、生鱼片刺身与生海鲜卷！鱼类务必高温清蒸、煎烤或沸煮至鱼肉完全不透明熟透（中心 ≥63–75°C）。",
+  "raw_sprouts": "**FDA 食品安全真实召回统计（`生豆芽 / 苜蓿芽 / 西兰花芽苗菜` · BigQuery `fda_food.food_enforcement`）**：累计检出 **140 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **128 起**）。\n- **主要风险构成**：Salmonella **72 起**（Class I 72 起，最新至 2026-10-23）；Listeria monocytogenes **61 起**（Class I 50 起，最新至 2025-05-27）；E. coli **5 起**（Class I 5 起，最新至 2024-11-16）。\n- **近期真实召回案例**（`2026-10-23` · `Class I`）：Country Creek Acres 紫花苜蓿芽种子，包装于透明银色聚乙烯袋中，16 盎司，带有白色不干胶标签，并印有绿色、黄色和蓝色……——产品包含供应商召回的种子，可能受到大肠杆菌和/或沙门氏菌污染。\n- **孕妈实操护盾**：芽菜在温暖潮湿环境萌发极易滋生沙门氏菌与李斯特菌，严禁生吃拌沙拉，必须下锅大火彻底炒熟煮透！",
+  "ice_cream_frozen": "**FDA 食品安全真实召回统计（`冰淇淋 / 雪糕 / 软甜筒冷饮` · BigQuery `fda_food.food_enforcement`）**：累计检出 **990 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **917 起**）。\n- **主要风险构成**：Listeria monocytogenes **939 起**（Class I 875 起，最新至 2026-10-16）；Salmonella **28 起**（Class I 28 起，最新至 2025-11-13）；Other High-Risk Pathogen **14 起**（Class I 14 起，最新至 2016-11-30）。\n- **近期真实召回案例**（`2026-10-16` · `Class I`）：Gelatelli 天然风味咖啡香草冰淇淋，含咖啡酱和饼干碎，16 液盎司（1 品脱）475 毫升，UPC 4 056489 722458，经销商... — 单增李斯特菌。该公司收到的产品单增李斯特菌检测呈阳性。\n- **孕妈实操护盾**：李斯特菌在低温冷链产线与软冰机管道中极其顽固！拒绝路边散装机器软甜筒，偶尔解馋仅选正规大厂独立密封小支装。",
+  "shellfish_crustacean": "**FDA 食品安全真实召回统计（`生蚝 / 贝类 / 甲壳类与冷藏蟹肉制品` · BigQuery `fda_food.food_enforcement`）**：累计检出 **292 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **201 起**）。\n- **主要风险构成**：Listeria monocytogenes **170 起**（Class I 135 起，最新至 2026-06-01）；Salmonella **65 起**（Class I 60 起，最新至 2025-04-30）；Other High-Risk Pathogen **23 起**（Class I 1 起，最新至 2026-01-27）。\n- **近期真实召回案例**（`2026-06-01` · `Class I`）：Clover Hill Dairy LLP，软质Cuajada（真空包装），以14盎司和2.5磅的蛤壳状包装以及5磅的袋装出售。— 产品被单核细胞增生李斯特菌污染。\n- **孕妈实操护盾**：生蚝与贝类常受诺如病毒、弧菌与李斯特菌污染，严禁生食或冷吃熟冻蟹肉/甜虾，必须沸水彻底煮透至全开口热透再吃！",
+  "spices_cinnamon": "**FDA 食品安全真实召回统计（`肉桂粉 / 香辛料与干调味粉` · BigQuery `fda_food.food_enforcement`）**：累计检出 **558 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **367 起**）。\n- **主要风险构成**：Salmonella **316 起**（Class I 216 起，最新至 2026-08-10）；Listeria monocytogenes **124 起**（Class I 98 起，最新至 2026-02-19）；Heavy Metals (Lead/Cadmium/Mercury) **72 起**（Class I 32 起，最新至 2026-10-15）。\n- **近期真实召回案例**（`2026-08-10` · `Class I`）：VITASIA 亚洲风味炒锅调料包，净重 45 克 (1.58 盎司)，UPC 4 335619 355491，由 LIDL US, LLC（地址：弗吉尼亚州阿灵顿，邮编 22202）经销。产品来自捷克共和国……——沙门氏菌。该公司收到的产品沙…\n- **孕妈实操护盾**：香辛料除沙门氏菌风险外，2024–2026 年多款散装/小牌肉桂粉因重金属铅超标被 FDA 召回！请认准正规大品牌并彻底高温烹调入菜、微量调味。",
+  "eggs_raw_dough": "**FDA 食品安全真实召回统计（`生蛋 / 溏心蛋 / 生蛋蛋黄酱 / 生面糊` · BigQuery `fda_food.food_enforcement`）**：累计检出 **266 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **233 起**）。\n- **主要风险构成**：Listeria monocytogenes **183 起**（Class I 163 起，最新至 2026-02-19）；Salmonella **77 起**（Class I 67 起，最新至 2026-08-07）；E. coli **5 起**（Class I 3 起，最新至 2019-05-24）。\n- **近期真实召回案例**（`2026-02-19` · `Class II`）：冷冻散装生蓝莓酥皮派（8英寸，4个/箱）。净重24.5盎司。UPC 0002251881223。— 可能受到单核细胞增生李斯特菌污染。\n- **孕妈实操护盾**：鸡蛋务必彻底煮煎至蛋白蛋黄 100% 凝固无流动；远离自制生蛋提拉米苏、寿喜烧生蛋液，且烘焙时绝不品尝生面团！",
+  "nut_butter_sesame": "**FDA 食品安全真实召回统计（`花生酱 / 芝麻酱 / 烘焙坚果` · BigQuery `fda_food.food_enforcement`）**：累计检出 **707 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **671 起**）。\n- **主要风险构成**：Salmonella **508 起**（Class I 481 起，最新至 2026-07-17）；Listeria monocytogenes **195 起**（Class I 188 起，最新至 2026-02-19）；E. coli **3 起**（Class I 2 起，最新至 2018-01-24）。\n- **近期真实召回案例**（`2026-07-17` · `Class I`）：bettergoods 品牌开心果酱，净重 6.7 盎司（190 克），UPC 194346207961 — 产品可能受到沙门氏菌污染。\n- **孕妈实操护盾**：沙门氏菌可在低水分坚果酱中长期存活，务必选正规大牌密封罐装、开封冷藏，吃到发苦霉变坚果立刻吐掉！",
+  "botulism_canned_honey": "**FDA 食品安全真实召回统计（`真空腌制鱼肉 / 罐头 / 油浸酱与蜂蜜` · BigQuery `fda_food.food_enforcement`）**：累计检出 **134 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **93 起**）。\n- **主要风险构成**：Listeria monocytogenes **81 起**（Class I 76 起，最新至 2025-09-26）；Clostridium botulinum **32 起**（Class I 6 起，最新至 2026-04-28）；Salmonella **17 起**（Class I 10 起，最新至 2023-12-15）。\n- **近期真实召回案例**（`2025-09-26` · `Class I`）：罗勒香蒜酱蝴蝶结意面沙拉，UPC 294921 #####。该产品为店内自制，包装上贴有店内生成的称重标签。— 单增李斯特菌。Albertson's 店内自制熟食产品中含有因单增李斯特菌污染而被召回的蝴蝶结意面原料。\n- **孕妈实操护盾**：严防低酸厌氧环境的致命肉毒梭菌：绝不吃胀袋漏气真空小菜或室温久置自制油浸蒜酱；熟蛋/罐头彻底加热，且 1 岁内婴儿绝不喂蜂蜜！",
+  "cocoa_heavy_metal_foods": "**FDA 食品安全真实召回统计（`黑巧克力 / 可可粉 / 蛋白粉与即饮代餐` · BigQuery `fda_food.food_enforcement`）**：累计检出 **393 起**高危致病菌/重金属召回事件（其中最严厉 **Class I 级** 高危召回 **274 起**）。\n- **主要风险构成**：Salmonella **229 起**（Class I 134 起，最新至 2026-05-05）；Listeria monocytogenes **123 起**（Class I 109 起，最新至 2025-06-27）；Clostridium botulinum **17 起**（Class I 16 起，最新至 2022-07-22）。\n- **近期真实召回案例**（`2026-05-05` · `Class I`）：72%可可含量巧克力，含枣糖威化饼 配料：可可豆、有机枣粉、有机可可粉 净重25磅（11.3公斤） 产地：…… — 可能受到沙门氏菌污染\n- **孕妈实操护盾**：高纯可可与部分膳食粉存在沙门氏菌及微量铅/镉富集监测记录，选信誉正规品牌且每日黑巧控量在 10–20g 以内最稳妥。"
+};
+
+export const FOOD_ID_TO_FDA_RECALL_BUCKET: Record<string, string> = {
+  "snack-unpasteurized-soft-cheese": "soft_cheese_raw_milk",
+  "drink-raw-unpasteurized-milk": "soft_cheese_raw_milk",
+  "snack-pasteurized-cheese": "soft_cheese_raw_milk",
+  "drink-pasteurized-milk": "soft_cheese_raw_milk",
+  "drink-soy-yogurt-kefir": "soft_cheese_raw_milk",
+  "fruit-precut-cold-fruit-box": "precut_fruit_salad",
+  "fruit-cantaloupe-melon": "precut_fruit_salad",
+  "fruit-watermelon": "precut_fruit_salad",
+  "fruit-honeydew-precut-melon": "precut_fruit_salad",
+  "veg-prewashed-bagged-salad": "precut_fruit_salad",
+  "veg-romaine-lettuce": "precut_fruit_salad",
+  "veg-spinach": "precut_fruit_salad",
+  "veg-enoki-mushroom-dedicated": "enoki_mushroom",
+  "veg-mushrooms-cooked": "enoki_mushroom",
+  "meat-cold-cuts-deli": "deli_cold_cuts",
+  "meat-bacon-sausage-luncheon": "deli_cold_cuts",
+  "meat-braised-beef-homemade": "deli_cold_cuts",
+  "meat-foie-gras-pate": "deli_cold_cuts",
+  "meat-hot-dog-unheated": "deli_cold_cuts",
+  "meat-cured-ham-prosciutto": "deli_cold_cuts",
+  "meat-beef-tendon-shank": "deli_cold_cuts",
+  "meat-goose-braised": "deli_cold_cuts",
+  "grain-roujiamo": "deli_cold_cuts",
+  "sea-cold-smoked-salmon": "smoked_fish_seafood",
+  "sea-raw-sashimi": "smoked_fish_seafood",
+  "sea-raw-marinated-seafood": "smoked_fish_seafood",
+  "sea-salmon-cooked": "smoked_fish_seafood",
+  "sea-canned-albacore-tuna": "smoked_fish_seafood",
+  "sea-fish-roe-caviar": "smoked_fish_seafood",
+  "sea-trout-char-cooked": "smoked_fish_seafood",
+  "veg-raw-sprouts-salad": "raw_sprouts",
+  "veg-kelp-sprouts-cooked": "raw_sprouts",
+  "veg-artichoke-brussels": "raw_sprouts",
+  "snack-street-soft-serve": "ice_cream_frozen",
+  "snack-ice-cream": "ice_cream_frozen",
+  "snack-liquor-chocolate": "ice_cream_frozen",
+  "sea-raw-oyster": "shellfish_crustacean",
+  "sea-oyster-cooked": "shellfish_crustacean",
+  "sea-clam-cooked": "shellfish_crustacean",
+  "sea-scallop-cooked": "shellfish_crustacean",
+  "sea-mussels-cooked": "shellfish_crustacean",
+  "sea-crab-cooked": "shellfish_crustacean",
+  "sea-drunken-crab-shrimp": "shellfish_crustacean",
+  "sea-arctic-sweet-shrimp": "shellfish_crustacean",
+  "sea-conch-whelk-razor-clam": "shellfish_crustacean",
+  "sea-surimi-crab-stick": "shellfish_crustacean",
+  "sea-sea-urchin-raw": "shellfish_crustacean",
+  "snack-spices-star-anise-cinnamon": "spices_cinnamon",
+  "snack-cinnamon-powder": "spices_cinnamon",
+  "snack-wasabi-mustard-curry": "spices_cinnamon",
+  "meat-runny-raw-egg": "eggs_raw_dough",
+  "meat-pasteurized-raw-egg-claim": "eggs_raw_dough",
+  "snack-tiramisu-raw-mousse": "eggs_raw_dough",
+  "snack-mayonnaise-salad-dressing": "eggs_raw_dough",
+  "grain-raw-cookie-dough": "eggs_raw_dough",
+  "meat-salted-duck-egg": "eggs_raw_dough",
+  "snack-peanut-butter-tahini": "nut_butter_sesame",
+  "snack-moldy-nuts-peanuts": "nut_butter_sesame",
+  "snack-walnuts": "nut_butter_sesame",
+  "snack-almonds-pistachios-cashews": "nut_butter_sesame",
+  "snack-macadamia-pecan-pine": "nut_butter_sesame",
+  "snack-canned-pickled-vacuum": "botulism_canned_honey",
+  "snack-raw-honey-pasteurized": "botulism_canned_honey",
+  "snack-sesame-dressing-pesto": "botulism_canned_honey",
+  "sea-salted-dried-fish": "botulism_canned_honey",
+  "veg-fermented-kimchi-unpasteurized": "botulism_canned_honey",
+  "snack-dark-chocolate": "cocoa_heavy_metal_foods",
+  "snack-cocoa-dark-heavy-metal": "cocoa_heavy_metal_foods",
+  "drink-honey-cocoa": "cocoa_heavy_metal_foods"
+};
+
+export function getFdaRecallStatsForFood(item: Pick<FoodSafetyItem, 'id'>): string | undefined {
+  const bucket = FOOD_ID_TO_FDA_RECALL_BUCKET[item.id];
+  return bucket ? FDA_FOOD_RECALL_BUCKETS[bucket] : undefined;
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#FFFDF9"/>
+      <stop offset="1" stop-color="#F3EBDD"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#F6C9A8" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#F6C9A8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="seed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F2B39F"/>
+      <stop offset="1" stop-color="#E58A7B"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7FAE93"/>
+      <stop offset="1" stop-color="#4E876C"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="0" fill="url(#bg)"/>
+  <circle cx="256" cy="270" r="170" fill="url(#glow)"/>
+  <path d="M256 128c-18 34-60 52-60 98 0 30 24 52 60 52s60-22 60-52c0-46-42-64-60-98z" fill="url(#leaf)" transform="rotate(-28 256 230)" opacity="0.9"/>
+  <path d="M256 128c-18 34-60 52-60 98 0 30 24 52 60 52s60-22 60-52c0-46-42-64-60-98z" fill="url(#leaf)" transform="rotate(28 256 230)" opacity="0.75"/>
+  <ellipse cx="256" cy="300" rx="78" ry="96" fill="url(#seed)"/>
+  <ellipse cx="232" cy="270" rx="22" ry="32" fill="#FFFFFF" opacity="0.35"/>
+  <path d="M206 404c30 18 70 18 100 0" stroke="#4E876C" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.55"/>
+</svg>

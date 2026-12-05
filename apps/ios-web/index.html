@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="安孕工作台" />
+    <meta name="application-name" content="安孕工作台" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#191614" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="MomBench · 安孕工作台 — 家庭内网私有的孕期温柔陪伴空间" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>安孕工作台 · MomBench</title>
+    <script>
+      // Paint the right theme before React boots (no flash at 2 AM).
+      (function () {
+        try {
+          var pref = localStorage.getItem('mb.night') || 'auto';
+          var h = new Date().getHours() + new Date().getMinutes() / 60;
+          var night = pref === 'on' || (pref === 'auto' && (h >= 21.5 || h < 7));
+          if (night) document.documentElement.setAttribute('data-theme', 'night');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot-splash" aria-hidden="true">
+        <div class="boot-seed"></div>
+        <p>安孕工作台</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

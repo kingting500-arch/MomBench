@@ -1,0 +1,51 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+web-dist/
+.turbo/
+*.tsbuildinfo
+
+# Local runtime data, SQLite databases, uploads & backups (NEVER commit!)
+data/
+runtime/
+backups/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Certificates, private keys & mobile profiles
+certs/
+private/
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.mobileconfig
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+*credentials*.json
+*service-account*.json
+aistudio-*.json
+
+# Python virtualenvs & caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Test outputs & local screenshots
+tests/screenshots/
+tests/reports/
+scripts/gcp_offline_mining/*_mined.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

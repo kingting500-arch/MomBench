@@ -1,0 +1,43 @@
+{
+  "_comment": "Optional template for data/private/models.json (chmod 600). You can also configure every slot directly from the App UI (百宝箱 -> 四级模型矩阵).",
+  "fallbackSub2ApiBaseUrl": "http://127.0.0.1:8180/v1",
+  "fallbackSub2ApiKey": "",
+  "slots": {
+    "clinical_rigor": {
+      "provider": "openai_compatible",
+      "baseUrl": "https://api.openai.com/v1",
+      "model": "gpt-5.6",
+      "apiKey": "YOUR_API_KEY_HERE",
+      "temperature": 0.2,
+      "timeoutMs": 65000,
+      "enabled": true
+    },
+    "warm_companion": {
+      "provider": "openai_compatible",
+      "baseUrl": "https://api.deepseek.com/v1",
+      "model": "deepseek-flash",
+      "apiKey": "YOUR_DEEPSEEK_API_KEY_HERE",
+      "temperature": 0.55,
+      "timeoutMs": 45000,
+      "enabled": true
+    },
+    "nutrition_text": {
+      "provider": "openai_compatible",
+      "baseUrl": "https://api.deepseek.com/v1",
+      "model": "deepseek-flash",
+      "apiKey": "YOUR_DEEPSEEK_API_KEY_HERE",
+      "temperature": 0.35,
+      "timeoutMs": 35000,
+      "enabled": true
+    },
+    "fast_vision_scan": {
+      "provider": "openai_compatible",
+      "baseUrl": "https://api.openai.com/v1",
+      "model": "gpt-5.6",
+      "apiKey": "YOUR_API_KEY_HERE",
+      "temperature": 0.15,
+      "timeoutMs": 45000,
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,28 @@
+[Unit]
+Description=MomBench Home LAN Prenatal Companion Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/mombench
+Environment=NODE_ENV=production
+Environment=TZ=Asia/Shanghai
+# Replace with your Linux host's static LAN IP (or omit to auto-detect)
+Environment=MOMBENCH_LAN_IP=192.168.1.100
+Environment=MOMBENCH_HTTPS_PORT=8445
+Environment=MOMBENCH_HTTP_PORT=8085
+Environment=MOMBENCH_DATA_DIR=/opt/mombench/data
+Environment=MOMBENCH_WEB_DIST=/opt/mombench/web-dist
+Environment=MOMBENCH_AUDIO_DIR=/opt/mombench/audio/weeks
+# Optional: enable local RapidOCR sidecar after creating /opt/mombench/.venv
+# Environment=MOMBENCH_OCR_PYTHON=/opt/mombench/.venv/bin/python
+# Environment=MOMBENCH_OCR_WORKER=/opt/mombench/ocr/ocr_worker.py
+ExecStart=/usr/bin/node /opt/mombench/server.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-11-26T16:38:09.770907+00:00",
+  "gcpProject": "<your-gcp-project-id>",
+  "bigquerySummary": {
+    "totalBytesProcessed": 120073649573,
+    "totalGbProcessed": 120.0736,
+    "budgetLimitGb": 150.0,
+    "withinBudget": true,
+    "datasets": {
+      "fda_drug.drug_label": {
+        "gbProcessed": 0.1104,
+        "matchedGenerics": 136,
+        "targetGenerics": 138
+      },
+      "fda_food.food_enforcement_and_events": {
+        "gbProcessed": 0.0391,
+        "pathogenTotals": [
+          {
+            "hazard_group": "Listeria monocytogenes",
+            "total_recalls": 7501,
+            "class1_recalls": 6149,
+            "earliest_date": "2012-04-24",
+            "latest_date": "2026-11-06"
+          },
+          {
+            "hazard_group": "Salmonella",
+            "total_recalls": 3549,
+            "class1_recalls": 3021,
+            "earliest_date": "2009-01-28",
+            "latest_date": "2026-10-23"
+          },
+          {
+            "hazard_group": "E. coli",
+            "total_recalls": 552,
+            "class1_recalls": 364,
+            "earliest_date": "2010-11-04",
+            "latest_date": "2026-10-14"
+          },
+          {
+            "hazard_group": "Clostridium botulinum",
+            "total_recalls": 377,
+            "class1_recalls": 118,
+            "earliest_date": "2012-06-22",
+            "latest_date": "2026-10-26"
+          },
+          {
+            "hazard_group": "Heavy Metals (Lead/Cadmium/Mercury)",
+            "total_recalls": 233,
+            "class1_recalls": 52,
+            "earliest_date": "2012-05-01",
+            "latest_date": "2026-10-15"
+          }
+        ],
+        "foodBuckets": 13,
+        "caersIndustries": 18
+      },
+      "pmc_open_access_commercial.articles": {
+        "gbProcessed": 119.9242,
+        "minedUniquePmids": 40,
+        "curatedIntoLibrary": 36
+      }
+    }
+  },
+  "cloudTranslationV2Summary": {
+    "totalCharactersTranslated": 93987,
+    "totalBatchRequests": 18
+  },
+  "offlineKnowledgeModules": {
+    "medsAndSkincare": {
+      "totalItems": 238,
+      "medicationsCount": 161,
+      "skincareCount": 77,
+      "fdaSplLinkedItems": 144
+    },
+    "foodSafetyDictionary": {
+      "part1Count": 146,
+      "part2Count": 136,
+      "part3NewCount": 82,
+      "totalFoodsCount": 364,
+      "foodsWithFdaRecallStats": 69
+    },
+    "pubmedEvidenceLibrary": {
+      "curatedPubMedArticles": 36,
+      "totalStarterEvidenceArticles": 40,
+      "stageBreakdown": {
+        "孕早期护航": 9,
+        "产检与排畸": 8,
+        "营养与控糖": 12,
+        "分娩与产后": 7
+      },
+      "allPmidsVerifiedNumeric": true
+    }
+  },
+  "securityCheck": {
+    "serviceAccountCopiedIntoRepo": false,
+    "runtimeGcpDependency": false
+  }
+}
