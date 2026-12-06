@@ -12,7 +12,7 @@
 ## ✨ 核心亮点
 
 - **🔒 隐私优先 · 家庭局域网本地运行**：所有孕周档案、B 超/产检单照片、症状体重、对话记录均只存储在家庭主机本地 `SQLite (WAL + FTS5)`，不上传任何第三方商业云端；内置一键原子快照备份（`VACUUM INTO`）。
-- **📱 专为 iPhone 打造的高舒适度交互**：暖奶油（`#FAF7F2`）+ 有机鼠尾草绿（`#4E876C`）日间配色，夜间自动切换暖夜模式（`#191614`）；主操作按钮 ≥ 48px，完美适配灵动岛与底部横条；自带家庭私有根证书 `.mobileconfig` 一键安装引导，解锁真 HTTPS 绿锁、相机直拍、Service Worker 离线缓存与原生日历同步。
+- **🎨 v2.0「晴日花房」设计系统 & 12 幅手绘水彩宝宝插画**：全新晴空雾蓝（`#F1F5FC`）+ 海岸靛蓝（`#254C7E`）+ 樱花绯红（`#C93D5B`）WCAG AA 无障碍视觉体系（完整规范见 [`DESIGN.md`](DESIGN.md)），夜间自动切换「星夜花房」深色护眼模式（`#151621`）；内置 **12 幅覆盖 1–40 周的定制植物水彩 WebP 宝宝插画**（总计仅 198 KB，全部离线缓存）；主操作按钮 ≥ 48px，完美适配灵动岛与底部横条；自带家庭私有根证书 `.mobileconfig` 一键安装引导，解锁真 HTTPS 绿锁、相机直拍、Service Worker 离线缓存与原生日历同步。
 - **🍽️ 364 种食材安全离线字典 + FDA 真实召回背书**：涵盖孕期常见食材、外卖与饮品，支持中文/别名/拼音首字母（如 `swy` → 三文鱼）**完全断网毫秒级检索**；其中 **69 种高风险食材**（金针菇、未巴氏杀菌软奶酪、冷熏三文鱼、冷切熟食、预切水果、生豆芽等）内置来自 FDA 真实食品安全召回统计的致病菌/重金属背书。
 - **💊 238 种孕期 / 哺乳期用药与护肤品离线字典**：包含 **161 种常用药 + 77 种护肤/护发成分**，标注 **孕早期 T1 / 孕中期 T2 / 孕晚期 T3 分期红黄绿灯 + Hale L1–L5 哺乳期分级 + FDA 官方说明书（PLLR）循证摘录**；拼音首字母秒查（`blf` → 布洛芬、`dyxajf` → 对乙酰氨基酚、`ac` → 视黄醇/A醇、`yxa` → 烟酰胺），并同步植入 AI 伴侣对话护栏。
 - **🔊 40 周全套温柔女声睡前宝宝故事（离线可听）**：预置 `week-01.mp3` ～ `week-40.mp3` 全部 40 周中文温柔女声音频（共 11.43 MB），后端完整支持 iOS Safari 必需的 `HTTP 206 Partial Content` 分片流传输，播放后自动写入浏览器离线缓存。
@@ -27,7 +27,7 @@
 ```mermaid
 flowchart LR
     subgraph iPhone["iPhone Safari / 主屏幕独立 PWA"]
-        UI["5-Tab React + Vite 界面<br/>(暖奶油 / 暖夜模式)"]
+        UI["5-Tab React + Vite 界面<br/>(晴日花房 / 星夜花房 + 水彩插画)"]
         IDB["IndexedDB + Service Worker<br/>(364食材 / 238药妆 / 40周音频离线缓存)"]
         CAL["iOS 原生日历 (CalDAV)"]
     end
@@ -61,10 +61,11 @@ flowchart LR
 
 ```text
 MomBench/
+├── DESIGN.md                    # v2.0「晴日花房」开源设计系统规范 (WCAG AA)
 ├── apps/
 │   ├── ios-web/                 # React 19 + Vite iOS Standalone PWA 前端
-│   │   ├── public/              # manifest.webmanifest, sw.js, iphone.html 引导页
-│   │   └── src/                 # 5 大 Tab 页面、离线检索引擎、Warm UI 设计系统
+│   │   ├── public/              # manifest.webmanifest, sw.js, 12 幅水彩插画 art/baby/, iphone.html
+│   │   └── src/                 # 5 大 Tab 页面、离线检索引擎、晴日花房设计系统
 │   └── lan-server/              # Node 24 原生 node:sqlite + Fastify 后端服务
 │       ├── audio/weeks/         # 预置 40 周温柔女声 MP3 与 manifest.json
 │       ├── ocr/ocr_worker.py    # 可选本地 RapidOCR 常驻识字服务

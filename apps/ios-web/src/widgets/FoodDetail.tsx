@@ -66,7 +66,7 @@ export function FoodDetailSheet({ item, onClose }: { item: FoodSafetyItem | null
     <Sheet open onClose={onClose} title={item.canonicalName} icon={catEmoji(item.category)} labelledBy="food-title">
       <div className="stack">
         <div className={`verdict-hero lvl-${item.pregnancyLevel}`}>
-          <Level level={item.pregnancyLevel} size="lg" text={`${item.pregnancyLevel === 'green' ? '🟢' : item.pregnancyLevel === 'yellow' ? '🟡' : '🔴'} 孕期${LEVEL_TEXT[item.pregnancyLevel]}`} />
+          <Level level={item.pregnancyLevel} size="lg" text={`孕期${LEVEL_TEXT[item.pregnancyLevel]}`} />
           <p className="verdict-line">{item.oneLineVerdict}</p>
           <div className="row wrap" style={{ gap: 6 }}>
             <span className="tag">{item.category}</span>

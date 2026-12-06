@@ -38,45 +38,60 @@ function TopBar() {
 
   return (
     <header className={`topbar ${scrolled ? 'scrolled' : ''}`}>
-      <div className="topbar-row">
-        <div className="greet">
-          <div className="greet-hello">
-            {view === 'dad' ? `${name}，今天也辛苦啦 · 陪护台` : greeting(name)}
-          </div>
-          <div className="greet-title">
-            <button
-              className="gest-badge"
-              onClick={() => setCalibrateOpen(true)}
-              aria-label={`当前孕周 孕 ${gestation.weeks} 周加 ${gestation.days} 天，点击校准末次月经或预产期`}
-            >
-              <span className="dot" />孕 {gestation.weeks} 周 + {gestation.days} 天
-            </button>
-            <span className="tiny faint" style={{ fontWeight: 600 }}>
-              {trimesterLabel(gestation.trimester)} · 距预产期 {Math.max(0, gestation.daysUntilEdd)} 天
-            </span>
-            {!online ? (
-              <span className="status-pill" role="status" title="食物库与计时器正常可用，记录会在回家连上 Wi-Fi 后自动同步">
-                🌿 外出离线守护中{outbox ? ` · ${outbox} 条待同步` : ''}
+      <div className="topbar-inner">
+        <div className="topbar-row">
+          <div className="greet">
+            <div className="greet-hello">
+              {view === 'dad' ? `${name}，今天也辛苦啦 · 陪护台` : greeting(name)}
+            </div>
+            <div className="greet-title">
+              <button
+                className="gest-badge"
+                onClick={() => setCalibrateOpen(true)}
+                aria-label={`当前孕周 孕 ${gestation.weeks} 周加 ${gestation.days} 天，点击校准末次月经或预产期`}
+              >
+                <span className="dot" />孕 {gestation.weeks} 周 + {gestation.days} 天
+              </button>
+              <span className="gest-meta">
+                {trimesterLabel(gestation.trimester)} · 距预产期 {Math.max(0, gestation.daysUntilEdd)} 天
               </span>
-            ) : outbox > 0 ? (
-              <span className="status-pill syncing" role="status">
-                <span className="spinner" style={{ width: 12, height: 12, borderWidth: 2 }} /> 同步中 {outbox}
-              </span>
-            ) : null}
+              {!online ? (
+                <span className="status-pill" role="status" title="食物库与计时器正常可用，记录会在回家连上 Wi-Fi 后自动同步">
+                  🌿 外出离线守护中{outbox ? ` · ${outbox} 条待同步` : ''}
+                </span>
+              ) : outbox > 0 ? (
+                <span className="status-pill syncing" role="status">
+                  <span className="spinner" style={{ width: 12, height: 12, borderWidth: 2 }} /> 同步中 {outbox}
+                </span>
+              ) : null}
+            </div>
           </div>
-        </div>
-        <button className="icon-btn" onClick={cycleNight} aria-label={isNight ? '切换到日间模式' : '切换到夜间暖光模式'} title="夜间暖光模式">
-          {isNight ? <IconSun /> : <IconMoon />}
-        </button>
-      </div>
-      <div className="topbar-row">
-        <div className="capsule" data-side={view} role="group" aria-label="视角切换">
-          <span className="capsule-thumb" />
-          <button aria-pressed={view === 'mom'} onClick={() => setView('mom')}>
-            🌸 准妈妈空间
+          <button
+            className="icon-btn topbar-theme-mobile"
+            onClick={cycleNight}
+            aria-label={isNight ? '切换到日间模式' : '切换到夜间暖光模式'}
+            title="夜间暖光模式"
+          >
+            {isNight ? <IconSun /> : <IconMoon />}
           </button>
-          <button aria-pressed={view === 'dad'} onClick={() => setView('dad')}>
-            🤝 准爸爸陪护台
+        </div>
+        <div className="topbar-actions">
+          <div className="capsule" data-side={view} role="group" aria-label="视角切换">
+            <span className="capsule-thumb" />
+            <button aria-pressed={view === 'mom'} onClick={() => setView('mom')}>
+              🌸 准妈妈空间
+            </button>
+            <button aria-pressed={view === 'dad'} onClick={() => setView('dad')}>
+              🤝 准爸爸陪护台
+            </button>
+          </div>
+          <button
+            className="icon-btn topbar-theme-desktop"
+            onClick={cycleNight}
+            aria-label={isNight ? '切换到日间模式' : '切换到夜间暖光模式'}
+            title="夜间暖光模式"
+          >
+            {isNight ? <IconSun /> : <IconMoon />}
           </button>
         </div>
       </div>

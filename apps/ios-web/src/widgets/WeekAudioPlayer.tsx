@@ -184,7 +184,7 @@ export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
   const pct = effectiveDuration > 0 ? Math.min(100, Math.max(0, (currentTime / effectiveDuration) * 100)) : 0;
 
   return (
-    <div className="wap" role="region" aria-label={`第 ${week} 周宝宝睡前语音故事`}>
+    <section className={`card wap wap-card ${playing ? 'is-playing' : ''}`} aria-label={`第 ${week} 周宝宝睡前语音故事`}>
       <audio
         ref={audioRef}
         src={audioUrl}
@@ -224,21 +224,29 @@ export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
 
       <div className="wap-head">
         <div className="wap-title">
-          <span aria-hidden="true">🔊</span>
+          <span aria-hidden="true">🎧</span>
           <span>闭眼听第 {week} 周宝宝故事</span>
         </div>
-        <div className="row" style={{ gap: 6, flexShrink: 0 }}>
-          {cached && <span className="tag sage">已离线缓存</span>}
-          {week !== baseWeek && (
-            <button
-              type="button"
-              className="wap-back-btn"
-              onClick={() => setWeek(baseWeek)}
-              aria-label={`回到当前第 ${baseWeek} 周`}
-            >
-              回本周
-            </button>
-          )}
+        <div className="wap-week-pill" role="group" aria-label="切换故事孕周">
+          <button
+            type="button"
+            className="wap-step-btn"
+            onClick={() => stepWeek(-1)}
+            disabled={week <= 1}
+            aria-label="听上一周宝宝故事"
+          >
+            ‹
+          </button>
+          <span className="wap-week-num">第 {week} 周</span>
+          <button
+            type="button"
+            className="wap-step-btn"
+            onClick={() => stepWeek(1)}
+            disabled={week >= 40}
+            aria-label="听下一周宝宝故事"
+          >
+            ›
+          </button>
         </div>
       </div>
 
@@ -259,7 +267,7 @@ export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
             </svg>
           ) : (
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-              <path d="M8 5.5v13l11-6.5-11-6.5Z" />
+              <path d="M8.5 5.5v13l11-6.5-11-6.5Z" />
             </svg>
           )}
         </button>
@@ -307,36 +315,30 @@ export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
         </button>
       </div>
 
-      <div className="wap-week-nav">
-        <button
-          type="button"
-          className="wap-icon-btn"
-          onClick={() => stepWeek(-1)}
-          disabled={week <= 1}
-          aria-label="听上一周宝宝故事"
-        >
-          ‹
-        </button>
-        <div className="wap-week-label">
-          <span>第 {week} / 40 周</span>
-          {info?.scriptPreview && <span className="wap-preview">{info.scriptPreview}</span>}
+      {(cached || week !== baseWeek || info?.scriptPreview) && (
+        <div className="wap-foot">
+          <span className="wap-preview">{info?.scriptPreview || `第 ${week} / 40 周温柔语音陪伴`}</span>
+          <div className="row" style={{ gap: 6, flexShrink: 0 }}>
+            {cached && <span className="tag sage">已离线</span>}
+            {week !== baseWeek && (
+              <button
+                type="button"
+                className="wap-back-btn"
+                onClick={() => setWeek(baseWeek)}
+                aria-label={`回到当前第 ${baseWeek} 周`}
+              >
+                回第 {baseWeek} 周
+              </button>
+            )}
+          </div>
         </div>
-        <button
-          type="button"
-          className="wap-icon-btn"
-          onClick={() => stepWeek(1)}
-          disabled={week >= 40}
-          aria-label="听下一周宝宝故事"
-        >
-          ›
-        </button>
-      </div>
+      )}
 
       {notice && (
         <div className="tiny muted" role="status">
           {notice}
         </div>
       )}
-    </div>
+    </section>
   );
 }

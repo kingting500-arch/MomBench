@@ -24,13 +24,18 @@ export function Sheet({
 
   useEffect(() => {
     if (!open) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
+    const isCoarse = window.matchMedia?.('(pointer: coarse)').matches;
     const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (isCoarse) document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      if (isCoarse) document.body.style.overflow = prev;
+      if (opener && opener.isConnected) {
+        opener.focus({ preventScroll: true });
+      }
     };
   }, [open, onClose]);
 

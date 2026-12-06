@@ -4,11 +4,29 @@
  * - /api/*: network-first with 4s timeout, falls back to last cached GET (bootstrap, dictionary, meds, milestones…)
  * - Never caches POST/PATCH/PUT (those go through the IndexedDB outbox in the app)
  */
-const VERSION = 'mombench-v1.4.0';
+const VERSION = 'mombench-v2.0.0';
 const SHELL_CACHE = `${VERSION}-shell`;
 const API_CACHE = `${VERSION}-api`;
 const AUDIO_CACHE = 'mombench-audio-v1';
-const SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png'];
+const SHELL_URLS = [
+  '/',
+  '/index.html',
+  '/manifest.webmanifest',
+  '/icon.svg',
+  '/apple-touch-icon.png',
+  '/art/baby/01_sprout.webp',
+  '/art/baby/02_berry.webp',
+  '/art/baby/03_cherry.webp',
+  '/art/baby/04_kumquat.webp',
+  '/art/baby/05_lime.webp',
+  '/art/baby/06_lemon.webp',
+  '/art/baby/07_avocado.webp',
+  '/art/baby/08_mango.webp',
+  '/art/baby/09_corn.webp',
+  '/art/baby/10_pumpkin.webp',
+  '/art/baby/11_pineapple.webp',
+  '/art/baby/12_watermelon.webp',
+];
 
 async function precacheBuildAssets(cache) {
   // Vite build manifest lists every hashed chunk (incl. lazy offline food dictionary) → full offline launch.
@@ -138,7 +156,8 @@ async function staleWhileRevalidate(request) {
   const cache = await caches.open(SHELL_CACHE);
   // The same public Vite chunk is fetched with different Origin headers during
   // precache and module loading. Fastify serves Vary: Origin on both responses.
-  const immutableAsset = new URL(request.url).pathname.startsWith('/assets/');
+  const pathname = new URL(request.url).pathname;
+  const immutableAsset = pathname.startsWith('/assets/') || pathname.startsWith('/art/');
   const cached = await cache.match(request, { ignoreVary: immutableAsset });
   if (immutableAsset && cached) return cached;
   const network = fetch(request)

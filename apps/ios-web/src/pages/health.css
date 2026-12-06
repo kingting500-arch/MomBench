@@ -40,8 +40,9 @@
 .h-hero-ring span {
   font-family: var(--font-round);
   font-weight: 800;
-  font-size: 14px;
-  color: var(--peach);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--peach-ink);
 }
 .h-ring-track {
   fill: none;
@@ -95,7 +96,6 @@
 .h-later-emoji {
   font-size: 26px;
   line-height: 1;
-  animation: floaty 4s ease-in-out infinite;
 }
 
 /* ---------- Kick counter ---------- */
@@ -191,8 +191,9 @@
   font-family: var(--font-round);
   font-size: 58px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
-  animation: kickPop 0.5s var(--ease-spring);
+  animation: kickPop 0.4s var(--ease-soft);
 }
 .compact .kick-count {
   font-size: 46px;
@@ -245,24 +246,25 @@
 }
 .kick-stats b {
   font-family: var(--font-round);
-  font-size: 19px;
+  font-size: var(--text-heading);
+  font-variant-numeric: tabular-nums;
 }
 .kick-stats span {
-  font-size: 11.5px;
+  font-size: var(--text-sm);
   color: var(--ink-2);
   text-align: center;
 }
 .kick-merge {
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   text-align: center;
-  color: var(--sage);
+  color: var(--sage-ink);
   background: var(--sage-soft);
   border-radius: 14px;
   padding: 10px 12px;
 }
 .kick-warn {
-  font-size: 13.5px;
-  color: var(--amber);
+  font-size: var(--text-sm);
+  color: var(--amber-ink);
   background: var(--amber-soft);
   border-radius: 14px;
   padding: 10px 12px;
@@ -361,13 +363,13 @@
   background: var(--amber-soft);
 }
 .ctr-verdict.tone-amber b {
-  color: var(--amber);
+  color: var(--amber-ink);
 }
 .ctr-verdict.tone-coral {
   background: var(--coral-soft);
 }
 .ctr-verdict.tone-coral b {
-  color: var(--coral);
+  color: var(--coral-ink);
 }
 .ctr-table {
   display: grid;

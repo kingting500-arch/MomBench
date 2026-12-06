@@ -3,14 +3,32 @@ import { Fragment, type ReactNode } from 'react';
 /** Tiny, safe markdown renderer (no HTML injection): paragraphs, bullet/numbered lists, **bold**, headings. */
 function inline(text: string, keyBase: string): ReactNode[] {
   const parts: ReactNode[] = [];
-  const re = /\*\*(.+?)\*\*|`(.+?)`/g;
+  const re = /\*\*(.+?)\*\*|`([^`]+)`/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let i = 0;
   while ((m = re.exec(text))) {
     if (m.index > last) parts.push(text.slice(last, m.index));
-    if (m[1] !== undefined) parts.push(<strong key={`${keyBase}-b${i++}`}>{m[1]}</strong>);
-    else parts.push(<code key={`${keyBase}-c${i++}`}>{m[2]}</code>);
+    if (m[1] !== undefined) {
+      parts.push(<strong key={`${keyBase}-b${i++}`}>{inlineCodeOnly(m[1], `${keyBase}-b${i}`)}</strong>);
+    } else {
+      parts.push(<code key={`${keyBase}-c${i++}`}>{m[2]}</code>);
+    }
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
+
+function inlineCodeOnly(text: string, keyBase: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  const re = /`([^`]+)`/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let i = 0;
+  while ((m = re.exec(text))) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    parts.push(<code key={`${keyBase}-ic${i++}`}>{m[1]}</code>);
     last = m.index + m[0].length;
   }
   if (last < text.length) parts.push(text.slice(last));

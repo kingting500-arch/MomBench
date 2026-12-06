@@ -81,7 +81,7 @@ export function MedDetailSheet({ item, onClose }: { item: MedSkincareItem | null
           <Level
             level={item.pregnancyLevel}
             size="lg"
-            text={`${LEVEL_EMOJI[item.pregnancyLevel]} 孕期${MED_LEVEL_TEXT[item.pregnancyLevel]}`}
+            text={`孕期${MED_LEVEL_TEXT[item.pregnancyLevel]}`}
           />
           <p className="verdict-line">{item.oneLineVerdict}</p>
           <div className="row wrap" style={{ gap: 6 }}>

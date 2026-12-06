@@ -121,7 +121,6 @@ export default function DietPage() {
           {mode === 'food' ? (
             <>
               <section className="diet-hero">
-                <div className="eyebrow">孕期能不能吃 · 离线秒查</div>
                 <h1 className="diet-title">想吃什么，问一下就安心</h1>
                 <div className="search">
                   <span className="search-icon">
@@ -255,7 +254,6 @@ export default function DietPage() {
           ) : (
             <>
               <section className="diet-hero">
-                <div className="eyebrow">孕期用药与护肤 · 离线秒查 · FDA + Hale</div>
                 <h1 className="diet-title">用药护肤，按孕周查安心</h1>
                 <div className="search">
                   <span className="search-icon">

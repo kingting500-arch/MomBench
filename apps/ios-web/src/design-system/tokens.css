@@ -1,71 +1,106 @@
 /* ==========================================================================
-   MomBench · 安孕工作台 — Design Tokens
-   「晨曦暖奶油 & 鼠尾草安心绿」Warm Cream & Organic Sage + Warm Night
+   MomBench · 安孕工作台 — Design Tokens (v2.0 晴日花房 · Sunlit Sky Conservatory)
+   Aligned with DESIGN.md (WCAG AA validated · Hand-Painted Watercolor · Sky Mist)
    ========================================================================== */
 
 :root {
-  /* Surfaces */
-  --bg: #FAF7F2;
-  --bg-deep: #F3ECE1;
+  /* Surfaces — Sunlit Periwinkle Sky Mist & Luminous Porcelain */
+  --bg: #F1F5FC;
+  --bg-deep: #E5EDF9;
+  --bg-atmosphere: radial-gradient(90% 52% at 96% 0%, rgba(255, 241, 202, 0.72) 0%, rgba(255, 241, 202, 0) 58%),
+    radial-gradient(80% 48% at 4% 12%, rgba(217, 232, 255, 0.7) 0%, rgba(217, 232, 255, 0) 60%),
+    linear-gradient(180deg, #F3F7FD 0%, #EDF3FB 100%);
   --card: #FFFFFF;
-  --card-soft: #FFFCF8;
-  --card-sunk: #F6F1E9;
-  --line: rgba(120, 98, 76, 0.12);
-  --line-strong: rgba(120, 98, 76, 0.2);
+  --card-soft: #F9FBFF;
+  --card-sunk: #E8EFF9;
+  --line: rgba(37, 76, 126, 0.11);
+  --line-strong: rgba(37, 76, 126, 0.22);
+  --card-border: rgba(37, 76, 126, 0.09);
 
-  /* Ink */
-  --ink: #2C2623;
-  --ink-2: #786F68;
-  --ink-3: #A79E95;
-  --ink-inverse: #FFFDF9;
+  /* Atmospheric Glass chrome */
+  --glass-bg: color-mix(in oklab, #F1F5FC 80%, transparent);
+  --glass-dock: color-mix(in oklab, #FFFFFF 86%, transparent);
+  --glass-card: color-mix(in oklab, #FFFFFF 82%, transparent);
+  --glass-specular: rgba(255, 255, 255, 0.85);
 
-  /* Brand — sage (safe / done) */
-  --sage: #4E876C;
-  --sage-2: #6E9F86;
-  --sage-soft: #EAF4EF;
-  --sage-glow: rgba(78, 135, 108, 0.22);
+  /* Ink — Deep Coastal Navy & Slate Sky (WCAG AA >= 4.6:1) */
+  --ink: #182438;
+  --ink-2: #475A74;
+  --ink-3: #5E708A;
+  --ink-inverse: #FFFFFF;
 
-  /* Amber (moderate) */
-  --amber: #D4843B;
-  --amber-soft: #FDF3E7;
+  /* Primary — Coastal Indigo-Slate (Audio Play / Actions / Active Tab) */
+  --indigo: #254C7E;
+  --indigo-2: #4B79B3;
+  --indigo-ink: #1C3D69;
+  --indigo-soft: #E4EEF9;
+  --indigo-glow: rgba(37, 76, 126, 0.24);
 
-  /* Coral (red flag / avoid) */
-  --coral: #C94A4A;
-  --coral-soft: #FCECEC;
+  /* Safe Green — Conservatory Botanical Mint (安心吃 / 安心用 / Done) */
+  --sage: #277255;
+  --sage-2: #469B7B;
+  --sage-ink: #1B5941;
+  --sage-soft: #E5F6EE;
+  --sage-glow: rgba(39, 114, 85, 0.22);
 
-  /* Peach (companion / baby / wishes) */
-  --peach: #E58A7B;
-  --peach-2: #F2B39F;
-  --peach-soft: #FDF0ED;
+  /* Caution — Sunlit Honey Amber (适量吃 / 谨慎用) */
+  --amber: #C97A22;
+  --amber-fill: #9A5612;
+  --amber-ink: #85480D;
+  --amber-soft: #FEF4E3;
 
-  /* Oat accents */
-  --oat: #E9DFCF;
-  --honey: #F3D7A6;
+  /* Avoid / Red Flag — Crimson Berry (严禁吃 / 禁用 / 急症) */
+  --coral: #BF3244;
+  --coral-ink: #9A2133;
+  --coral-soft: #FCEAEF;
 
-  /* Shadows (warm diffused) */
-  --shadow-1: 0 2px 10px rgba(120, 98, 76, 0.05);
-  --shadow-2: 0 8px 28px rgba(120, 98, 76, 0.06);
-  --shadow-3: 0 18px 48px rgba(120, 98, 76, 0.12);
-  --shadow-fab: 0 10px 26px rgba(229, 138, 123, 0.42), 0 2px 6px rgba(120, 98, 76, 0.12);
+  /* Warm Accent — Cherry Blossom Rose (孕周 / 约 2.3 cm / + FAB) */
+  --peach: #E35F7B;
+  --peach-2: #F6A4B6;
+  --peach-fill: #C93D5B;
+  --peach-ink: #A62946;
+  --peach-soft: #FDEBF0;
+
+  /* Sky & Sunlit Pastels */
+  --sky: #6DB3EB;
+  --oat: #D6E1F0;
+  --honey: #FCE8A6;
+
+  /* Scrollbar */
+  --scrollbar-thumb: rgba(37, 76, 126, 0.24);
+
+  /* Shadows — crisp sky-tinted airy elevation */
+  --shadow-1: 0 2px 10px rgba(37, 76, 126, 0.06);
+  --shadow-2: 0 8px 28px rgba(37, 76, 126, 0.07), 0 1px 3px rgba(37, 76, 126, 0.04);
+  --shadow-3: 0 22px 54px rgba(24, 36, 56, 0.16);
+  --shadow-fab: 0 10px 28px rgba(227, 95, 123, 0.42), 0 3px 10px rgba(201, 61, 91, 0.2);
 
   /* Radius */
   --r-xs: 10px;
   --r-sm: 14px;
-  --r-md: 20px;
+  --r-md: 18px;
   --r-lg: 24px;
-  --r-xl: 32px;
-  --r-pill: 999px;
+  --r-xl: 28px;
+  --r-pill: 9999px;
 
-  /* Type */
+  /* Typography — 2 stacks max + strict 3-size body scale + architectural hero */
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Helvetica Neue', sans-serif;
   --font-round: 'SF Pro Rounded', ui-rounded, -apple-system, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', sans-serif;
-  --font-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', Georgia, serif;
+  --font-serif: var(--font-round);
 
-  /* Motion */
+  --text-display: clamp(1.875rem, 4.8vw, 2.125rem);
+  --text-heading: 1.125rem;
+  --text-body: 0.9375rem;
+  --text-sm: 0.8125rem;
+
+  /* Motion — brisk ease-out, zero idle decoration */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.32, 1.35, 0.64, 1);
+  --dur-fast: 180ms;
+  --dur-mid: 240ms;
+  --dur-sheet: 280ms;
 
   /* Layout */
   --tap: 48px;
@@ -76,59 +111,101 @@
   --tabbar-h: 64px;
   --maxw: 1180px;
 
-  /* Hero gradients */
-  --hero-grad: radial-gradient(120% 90% at 85% 0%, #FDE3D3 0%, rgba(253, 227, 211, 0) 55%),
-    radial-gradient(90% 80% at 0% 100%, #E3EFE6 0%, rgba(227, 239, 230, 0) 60%),
-    linear-gradient(160deg, #FFFBF6 0%, #FBF1E7 100%);
-  --dad-grad: radial-gradient(110% 90% at 100% 0%, #E1EEE6 0%, rgba(225, 238, 230, 0) 60%),
-    linear-gradient(160deg, #FCFAF5 0%, #F1EDE3 100%);
+  /* Hero & Signature Concept D Gradients */
+  --hero-grad: radial-gradient(90% 65% at 96% 4%, rgba(255, 243, 204, 0.58) 0%, rgba(255, 243, 204, 0) 58%),
+    radial-gradient(85% 65% at 6% 12%, rgba(226, 240, 255, 0.55) 0%, rgba(226, 240, 255, 0) 55%),
+    linear-gradient(180deg, #FFFFFF 0%, #FAFDFE 100%);
+  --dad-grad: radial-gradient(105% 85% at 95% 4%, rgba(220, 236, 255, 0.72) 0%, rgba(220, 236, 255, 0) 58%),
+    radial-gradient(80% 70% at 4% 96%, rgba(229, 246, 238, 0.65) 0%, rgba(229, 246, 238, 0) 58%),
+    linear-gradient(160deg, #FFFFFF 0%, #F2F7FD 100%);
+  --progress-grad: linear-gradient(90deg, #6DB3EB 0%, #B38BD9 52%, #E35F7B 100%);
+  --fab-grad: radial-gradient(circle at 30% 25%, rgba(255, 236, 242, 0.55), transparent 48%),
+    linear-gradient(145deg, #F58AA3 0%, #E35F7B 55%, #C93D5B 100%);
+
+  /* AI-Era "Energy" gradients — active only while streaming / scanning / playing */
+  --energy-companion: linear-gradient(125deg, #86C5F4 0%, #FCE8A6 48%, #F28BA5 100%);
+  --energy-clinical: linear-gradient(125deg, #4B79B3 0%, #86C5F4 48%, #58B591 100%);
+  --energy-glow-warm: rgba(227, 95, 123, 0.24);
+  --energy-glow-sage: rgba(37, 76, 126, 0.22);
 
   color-scheme: light;
 }
 
-/* Warm Night — zero cold blue light for 2 AM wakeups */
+/* Starry Twilight Conservatory — serene 2 AM sanctuary (zero harsh neon blue) */
 :root[data-theme='night'] {
-  --bg: #191614;
-  --bg-deep: #14110F;
-  --card: #24201D;
-  --card-soft: #2A2522;
-  --card-sunk: #1E1A18;
-  --line: rgba(237, 214, 190, 0.09);
-  --line-strong: rgba(237, 214, 190, 0.16);
+  --bg: #151621;
+  --bg-deep: #10111A;
+  --bg-atmosphere: radial-gradient(95% 55% at 92% 0%, rgba(227, 122, 146, 0.14) 0%, rgba(227, 122, 146, 0) 58%),
+    radial-gradient(80% 50% at 6% 18%, rgba(114, 148, 204, 0.12) 0%, rgba(114, 148, 204, 0) 60%),
+    linear-gradient(180deg, #161723 0%, #12131D 100%);
+  --card: #232535;
+  --card-soft: #292C3E;
+  --card-sunk: #1C1E2B;
+  --line: rgba(224, 230, 248, 0.1);
+  --line-strong: rgba(224, 230, 248, 0.2);
+  --card-border: rgba(224, 230, 248, 0.09);
 
-  --ink: #EDE6DF;
-  --ink-2: #B3A69A;
-  --ink-3: #85786D;
-  --ink-inverse: #1E1A17;
+  --glass-bg: color-mix(in oklab, #151621 82%, transparent);
+  --glass-dock: color-mix(in oklab, #232535 88%, transparent);
+  --glass-card: color-mix(in oklab, #2A2D40 80%, transparent);
+  --glass-specular: rgba(240, 244, 255, 0.08);
 
-  --sage: #8DB89F;
-  --sage-2: #A6C8B3;
-  --sage-soft: rgba(141, 184, 159, 0.13);
-  --sage-glow: rgba(141, 184, 159, 0.2);
+  --ink: #F1EFF7;
+  --ink-2: #B9C1D4;
+  --ink-3: #929CB3;
+  --ink-inverse: #141621;
 
-  --amber: #E3A566;
-  --amber-soft: rgba(227, 165, 102, 0.13);
+  --indigo: #8AB4E8;
+  --indigo-2: #A8C9F2;
+  --indigo-ink: #A8C9F2;
+  --indigo-soft: #213049;
+  --indigo-glow: rgba(138, 180, 232, 0.24);
 
-  --coral: #E27C6E;
-  --coral-soft: rgba(226, 124, 110, 0.14);
+  --sage: #7AC4A4;
+  --sage-2: #9BD7BC;
+  --sage-ink: #9BD7BC;
+  --sage-soft: #1E342D;
+  --sage-glow: rgba(122, 196, 164, 0.22);
 
-  --peach: #E8A08F;
-  --peach-2: #C98676;
-  --peach-soft: rgba(232, 160, 143, 0.12);
+  --amber: #EBB873;
+  --amber-fill: #EBB873;
+  --amber-ink: #F2C07E;
+  --amber-soft: #362B1D;
 
-  --oat: #3A332D;
-  --honey: #6C5638;
+  --coral: #F28C9A;
+  --coral-ink: #F89AA6;
+  --coral-soft: #3B2027;
 
-  --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.25);
-  --shadow-2: 0 8px 28px rgba(0, 0, 0, 0.3);
-  --shadow-3: 0 18px 48px rgba(0, 0, 0, 0.45);
-  --shadow-fab: 0 10px 26px rgba(201, 120, 100, 0.3), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --peach: #F494AA;
+  --peach-2: #D8778E;
+  --peach-fill: #F494AA;
+  --peach-ink: #F8A6B8;
+  --peach-soft: #3B212D;
 
-  --hero-grad: radial-gradient(120% 90% at 85% 0%, rgba(201, 120, 100, 0.2) 0%, rgba(201, 120, 100, 0) 55%),
-    radial-gradient(90% 80% at 0% 100%, rgba(141, 184, 159, 0.12) 0%, rgba(141, 184, 159, 0) 60%),
-    linear-gradient(160deg, #2A2420 0%, #221D1A 100%);
-  --dad-grad: radial-gradient(110% 90% at 100% 0%, rgba(141, 184, 159, 0.14) 0%, rgba(141, 184, 159, 0) 60%),
-    linear-gradient(160deg, #26211D 0%, #1F1B18 100%);
+  --sky: #7FB2E6;
+  --oat: #34374C;
+  --honey: #6C5A39;
+
+  --scrollbar-thumb: rgba(224, 230, 248, 0.22);
+
+  --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 8px 28px rgba(0, 0, 0, 0.36);
+  --shadow-3: 0 22px 54px rgba(0, 0, 0, 0.54);
+  --shadow-fab: 0 10px 28px rgba(244, 148, 170, 0.3), 0 3px 10px rgba(0, 0, 0, 0.48);
+
+  --hero-grad: radial-gradient(95% 68% at 92% 4%, rgba(244, 148, 170, 0.16) 0%, rgba(244, 148, 170, 0) 56%),
+    radial-gradient(85% 65% at 6% 14%, rgba(138, 180, 232, 0.16) 0%, rgba(138, 180, 232, 0) 58%),
+    linear-gradient(175deg, #292C3F 0%, #202232 100%);
+  --dad-grad: radial-gradient(105% 85% at 95% 4%, rgba(138, 180, 232, 0.16) 0%, rgba(138, 180, 232, 0) 58%),
+    linear-gradient(160deg, #272A3C 0%, #1E202E 100%);
+  --progress-grad: linear-gradient(90deg, #7FB2E6 0%, #C296E6 52%, #F494AA 100%);
+  --fab-grad: radial-gradient(circle at 30% 25%, rgba(255, 240, 245, 0.35), transparent 48%),
+    linear-gradient(145deg, #F8A6B8 0%, #E6758F 60%, #C75772 100%);
+
+  --energy-companion: linear-gradient(125deg, #7FB2E6 0%, #E8C794 48%, #F494AA 100%);
+  --energy-clinical: linear-gradient(125deg, #8AB4E8 0%, #A8C9F2 48%, #7AC4A4 100%);
+  --energy-glow-warm: rgba(244, 148, 170, 0.24);
+  --energy-glow-sage: rgba(138, 180, 232, 0.24);
 
   color-scheme: dark;
 }

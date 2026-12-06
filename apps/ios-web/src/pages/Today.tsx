@@ -25,26 +25,26 @@ function HeroBaby() {
   return (
     <section className={`flip ${flipped ? 'is-flipped' : ''}`} aria-live="polite">
       <div className="flip-inner">
-        {/* FRONT */}
+        {/* FRONT — Sunlit Sky Conservatory Watercolor Hero */}
         <div className="flip-face card hero" aria-hidden={flipped}>
-          <div className="hero-top">
-            <div className="hero-copy">
-              <div className="eyebrow">第 {gestation.weeks} 周 · 宝宝本周像</div>
-              <h1 className="hero-title">
-                {sizeName}
-                <span className="hero-size">{lengthLabel}</span>
-              </h1>
-              {g.fetalDevelopmentMd && (
-                <details className="week-details">
-                  <summary>本周发育详情</summary>
-                  <Md text={g.fetalDevelopmentMd} className="hero-md" />
-                </details>
-              )}
-            </div>
-            <div className="hero-art">
-              <BabyArt week={gestation.weeks} />
+          <div className="hero-wc-wrap">
+            <BabyArt week={gestation.weeks} size={208} />
+          </div>
+          <div className="hero-editorial">
+            <p className="hero-week-meta">第 {gestation.weeks} 周 · 宝宝本周像</p>
+            <div className="hero-title-row">
+              <h1 className="hero-title">{sizeName}</h1>
+              <span className="hero-size-pill">{lengthLabel}</span>
             </div>
           </div>
+          {g.fetalDevelopmentMd && (
+            <details className="week-details">
+              <summary>本周发育详情</summary>
+              <div className="week-details-body">
+                <Md text={g.fetalDevelopmentMd} className="hero-md" />
+              </div>
+            </details>
+          )}
           {gestation.weeks <= 8 && (
             <div className="hero-focus">
               <span className="tag peach">🧬 本周焦点</span>
@@ -67,7 +67,6 @@ function HeroBaby() {
               <span>孕晚期 · 28 周</span>
             </div>
           </div>
-          <WeekAudioPlayer currentWeek={gestation.weeks} />
           <button className="btn soft-peach block" onClick={() => setFlipped(true)} style={{ marginTop: 14 }}>
             🤝 翻面 · 给{profile.dadNickname || '准爸爸'}的本周贴心提示
           </button>
@@ -110,7 +109,7 @@ function Reassurance() {
   if (!g.reassuranceTipMd) return null;
   const early = gestation.weeks <= 8;
   return (
-    <section className="card tint-sage reassure">
+    <section className="card reassure">
       <CardHead icon="🌿" title={early ? `孕 ${gestation.weeks} 周 · 防焦虑定心丸` : '本周温柔提醒'} sub="来自温和循证助产士" />
       <Md text={g.reassuranceTipMd} />
       {gestation.weeks >= 4 && gestation.weeks <= 8 && (
@@ -439,6 +438,7 @@ export default function TodayPage() {
         <div className="col">
           {pinTools && tools}
           <HeroBaby />
+          <WeekAudioPlayer currentWeek={gestation.weeks} />
           <Reassurance />
           <CompanionChat onExpand={() => setChatOpen(true)} />
         </div>

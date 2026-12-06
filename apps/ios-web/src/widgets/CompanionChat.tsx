@@ -293,7 +293,11 @@ export function CompanionChat({
         ) : (
           messages.map((m) => (
             <div key={m.id} className={`chat-row ${m.role}`}>
-              <div className={`chat-bubble ${m.role} ${m.streaming ? 'is-streaming' : ''}`}>
+              <div
+                className={`chat-bubble ${m.role} ${m.streaming ? 'is-streaming' : ''} ${
+                  m.routeMode === 'medical_escalated' ? 'is-medical' : ''
+                }`}
+              >
                 {m.role === 'assistant' && (m.routeMode || m.streaming) && (
                   <div
                     className={`chat-route-pill ${
@@ -319,8 +323,8 @@ export function CompanionChat({
                     </>
                   ) : (
                     <div className="chat-thinking" aria-label="正在回复">
-                      <span className="dot-pulse" />
-                      <span className="tiny muted">
+                      <span className="ai-energy-orb" aria-hidden="true" />
+                      <span className="small muted">
                         {m.routeMode === 'medical_escalated'
                           ? '正在结合你的孕周与医嘱严谨核查…'
                           : '正在组织温柔回复…'}
