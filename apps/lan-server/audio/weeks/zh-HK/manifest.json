@@ -1,0 +1,328 @@
+{
+  "lang": "zh-HK",
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Aoede",
+  "total": 40,
+  "items": [
+    {
+      "week": 1,
+      "title": "第1週 · 奇妙起點",
+      "url": "/audio/weeks/zh-HK/week-01.mp3",
+      "durationSec": 44.7,
+      "bytes": 268564,
+      "scriptPreview": "準媽媽晚安，今晚輕輕合埋對眼，深呼吸一口氣，等成個人慢慢放鬆落嚟。懷孕第一週，係生命最奇妙嘅起點。醫學上會由上一次嚟經嘅第一日開始計，呢…"
+    },
+    {
+      "week": 2,
+      "title": "第2週 · 晶瑩露珠",
+      "url": "/audio/weeks/zh-HK/week-02.mp3",
+      "durationSec": 49.2,
+      "bytes": 295636,
+      "scriptPreview": "準媽媽晚安，忙咗成日辛苦啦，而家將腦入面嘅煩惱輕輕放低先。懷孕第二週嘅希望，就好似朝早樹葉上面一粒晶瑩剔透嘅小露珠，大約零點一二毫米，剛…"
+    },
+    {
+      "week": 3,
+      "title": "第3週 · 微米桑椹胚",
+      "url": "/audio/weeks/zh-HK/week-03.mp3",
+      "durationSec": 47.6,
+      "bytes": 286135,
+      "scriptPreview": "準媽媽晚安，冚好張暖笠笠嘅被，聽下今個星期悄悄發生嘅小奇蹟啦。懷孕第三週，小生命已經化成一粒大約零點二毫米嘅微米桑椹胚，正沿住輸卵管開開…"
+    },
+    {
+      "week": 4,
+      "title": "第4週 · 小罌粟籽",
+      "url": "/audio/weeks/zh-HK/week-04.mp3",
+      "durationSec": 47.4,
+      "bytes": 285124,
+      "scriptPreview": "準媽媽晚安，先輕輕攬一攬自己，恭喜你正式展開準媽媽嘅奇妙旅程。懷孕第四週嘅 BB，已經穩穩紮根喺鬆軟嘅子宮內膜入面，大細得大約一毫米，好…"
+    },
+    {
+      "week": 5,
+      "title": "第5週 · 小芝麻",
+      "url": "/audio/weeks/zh-HK/week-05.mp3",
+      "durationSec": 50.8,
+      "bytes": 305569,
+      "scriptPreview": "準媽媽晚安，將燈光校暗少少，合埋眼靜靜感受肚入面嘅小奇蹟。懷孕第五週嘅 BB 大約兩毫米長，就好似一粒飽滿溫潤嘅小芝麻。雖然細細粒，但呢…"
+    },
+    {
+      "week": 6,
+      "title": "第6週 · 紅石榴籽",
+      "url": "/audio/weeks/zh-HK/week-06.mp3",
+      "durationSec": 47.8,
+      "bytes": 287428,
+      "scriptPreview": "準媽媽晚安，今日胃口係咪有少少挑剔呀，快啲攤落床好好休息一陣啦。懷孕第六週嘅 BB 長到大約五毫米，好似一粒晶瑩圓潤嘅紅石榴籽。呢個星期…"
+    },
+    {
+      "week": 7,
+      "title": "第7週 · 飽滿藍莓",
+      "url": "/audio/weeks/zh-HK/week-07.mp3",
+      "durationSec": 47.2,
+      "bytes": 284116,
+      "scriptPreview": "準媽媽晚安，放低成日嘅疲累，聽我輕輕講下第七週嘅 BB。而家嘅佢大約十毫米長，已經大到似一粒圓碌碌、飽滿嘅小藍莓啦。小藍莓好勤力㗎，佢嘅…"
+    },
+    {
+      "week": 8,
+      "title": "第8週 · 嬌嫩覆盆子",
+      "url": "/audio/weeks/zh-HK/week-08.mp3",
+      "durationSec": 46.5,
+      "bytes": 279655,
+      "scriptPreview": "準媽媽晚安，今晚將對腳伸直放平，等暖笠笠嘅睡意包住你。懷孕第八週嘅 BB 長到大約十六毫米，就好似一粒甜美可愛嘅覆盆子。佢後面條小尾巴正…"
+    },
+    {
+      "week": 9,
+      "title": "第9週 · 飽滿紅車厘子",
+      "url": "/audio/weeks/zh-HK/week-09.mp3",
+      "durationSec": 49.7,
+      "bytes": 298810,
+      "scriptPreview": "準媽媽晚安，輕輕摸一摸自己個肚，同肚入面嘅寶貝講聲晚安啦。懷孕第九週嘅 BB 已經長到大約二十三毫米，好似一粒晶瑩飽滿嘅紅車厘子咁可愛。…"
+    },
+    {
+      "week": 10,
+      "title": "第10週 · 甜潤小柑桔",
+      "url": "/audio/weeks/zh-HK/week-10.mp3",
+      "durationSec": 48.1,
+      "bytes": 289160,
+      "scriptPreview": "準媽媽晚安，今晚臨瞓前先喺心入面俾個大讚自己啦。懷孕第十週嘅 BB 身長大約三十一毫米，好似一粒圓鼓鼓、香噴噴嘅小柑桔。經過呢十個星期日…"
+    },
+    {
+      "week": 11,
+      "title": "第11週 · 軟糯無花果",
+      "url": "/audio/weeks/zh-HK/week-11.mp3",
+      "durationSec": 47.4,
+      "bytes": 285128,
+      "scriptPreview": "準媽媽晚安，捐入熟識嘅被竇入面，一齊聽下第十一週嘅小驚喜。而家嘅 BB 大約四十一毫米長，似一粒清甜軟糯嘅無花果。佢嘅手指同腳趾已經完全…"
+    },
+    {
+      "week": 12,
+      "title": "第12週 · 清香青檸",
+      "url": "/audio/weeks/zh-HK/week-12.mp3",
+      "durationSec": 46.8,
+      "bytes": 281525,
+      "scriptPreview": "準媽媽晚安，恭喜你好快就順利通關成個孕早期啦。懷孕第十二週嘅 BB 長到大約五十四毫米，重約十四克，似一粒清新爽朗嘅青檸。呢個星期胎盤正…"
+    },
+    {
+      "week": 13,
+      "title": "第13週 · 水嫩蜜桃",
+      "url": "/audio/weeks/zh-HK/week-13.mp3",
+      "durationSec": 43.1,
+      "bytes": 259061,
+      "scriptPreview": "準媽媽晚安，今晚嘅空氣份外溫柔，因為最舒服嘅孕中期就喺眼前啦。懷孕第十三週嘅 BB 長到大約七十四毫米，就好似一粒水嫩粉潤嘅小蜜桃。最浪…"
+    },
+    {
+      "week": 14,
+      "title": "第14週 · 飽滿黃檸檬",
+      "url": "/audio/weeks/zh-HK/week-14.mp3",
+      "durationSec": 43.1,
+      "bytes": 259496,
+      "scriptPreview": "準媽媽晚安，歡迎正式踏入成個孕期最輕鬆明朗嘅孕中期。懷孕第十四週嘅 BB 身長大約八點七厘米，似一粒陽光飽滿嘅黃檸檬。佢皮膚上面生咗一層…"
+    },
+    {
+      "week": 15,
+      "title": "第15週 · 脆甜蘋果",
+      "url": "/audio/weeks/zh-HK/week-15.mp3",
+      "durationSec": 47.7,
+      "bytes": 286853,
+      "scriptPreview": "準媽媽晚安，打側身搵個最舒服嘅姿勢，攝好鬆軟嘅攬枕先。懷孕第十五週嘅 BB 已經長到大約十厘米，好似一粒脆甜圓潤嘅紅富士蘋果。佢對小腿終…"
+    },
+    {
+      "week": 16,
+      "title": "第16週 · 軟綿牛油果",
+      "url": "/audio/weeks/zh-HK/week-16.mp3",
+      "durationSec": 43.1,
+      "bytes": 259064,
+      "scriptPreview": "準媽媽晚安，今晚講嘢可以再輕柔啲，因為有位小小聽眾正豎起耳仔認真聽緊。懷孕第十六週嘅 BB 體重去到一百克，似一粒溫潤飽滿嘅牛油果。佢耳…"
+    },
+    {
+      "week": 17,
+      "title": "第17週 · 清甜秋月梨",
+      "url": "/audio/weeks/zh-HK/week-17.mp3",
+      "durationSec": 43.9,
+      "bytes": 264104,
+      "scriptPreview": "準媽媽晚安，辛苦帶住寶貝行咗成日，快啲等腰背喺床上徹底放鬆舒展開啦。懷孕第十七週嘅 BB 大約十三厘米長，似一粒清甜多汁嘅秋月梨。呢個星…"
+    },
+    {
+      "week": 18,
+      "title": "第18週 · 脆嫩甜彩椒",
+      "url": "/audio/weeks/zh-HK/week-18.mp3",
+      "durationSec": 44.3,
+      "bytes": 266264,
+      "scriptPreview": "準媽媽晚安，今晚唔使為睡姿煩惱，點樣舒服就點樣瞓啦。懷孕第十八週嘅 BB 長到大約十四厘米，好似一隻飽滿清甜嘅彩椒。佢幼細嘅神經纖維正包…"
+    },
+    {
+      "week": 19,
+      "title": "第19週 · 香甜大芒果",
+      "url": "/audio/weeks/zh-HK/week-19.mp3",
+      "durationSec": 40.9,
+      "bytes": 246104,
+      "scriptPreview": "準媽媽晚安，臨瞓前有冇用暖水浸下腳呀，而家等對腳暖笠笠咁舒展開啦。懷孕第十九週嘅 BB 長到大約十五點三厘米，似一粒香氣四溢嘅大芒果。神…"
+    },
+    {
+      "week": 20,
+      "title": "第20週 · 香甜香蕉",
+      "url": "/audio/weeks/zh-HK/week-20.mp3",
+      "durationSec": 42.2,
+      "bytes": 254021,
+      "scriptPreview": "準媽媽晚安，今日係一個值得靜靜慶祝嘅好日子，十月懷胎正式行過一半啦。懷孕第二十週嘅 BB 由頭頂到腳跟全長大約二十五厘米，重約三百克，好…"
+    },
+    {
+      "week": 21,
+      "title": "第21週 · 脆甜紅蘿蔔",
+      "url": "/audio/weeks/zh-HK/week-21.mp3",
+      "durationSec": 42.5,
+      "bytes": 255896,
+      "scriptPreview": "準媽媽晚安，如果傍晚覺得腳眼有少少腫脹，今晚可以用軟枕頭墊高少少小腿休息。懷孕第二十一週嘅 BB 全長大約二十六點七厘米，似一條挺拔脆甜…"
+    },
+    {
+      "week": 22,
+      "title": "第22週 · 溫潤小木瓜",
+      "url": "/audio/weeks/zh-HK/week-22.mp3",
+      "durationSec": 42.3,
+      "bytes": 254168,
+      "scriptPreview": "準媽媽晚安，係咪日頭你行街嗰陣 BB 好乖好靜，一到夜晚你攤落床佢就開始開小小派對呢。懷孕第二十二週嘅 BB 全長大約二十七點八厘米，重…"
+    },
+    {
+      "week": 23,
+      "title": "第23週 · 飽滿紅西柚",
+      "url": "/audio/weeks/zh-HK/week-23.mp3",
+      "durationSec": 40.0,
+      "bytes": 240632,
+      "scriptPreview": "準媽媽晚安，今晚同你報一個好有份量嘅喜訊，你嘅 BB 正式突破一斤大關啦。懷孕第二十三週嘅佢重約五百克，好似一粒圓潤飽滿嘅紅心西柚。佢肺…"
+    },
+    {
+      "week": 24,
+      "title": "第24週 · 金黃甜粟米",
+      "url": "/audio/weeks/zh-HK/week-24.mp3",
+      "durationSec": 44.9,
+      "bytes": 270008,
+      "scriptPreview": "準媽媽晚安，輕輕合埋眼，想像一下 BB 而家嘅得意樣啦。懷孕第二十四週嘅佢全長大約三十厘米，重約六百克，好似一條金黃飽滿嘅甜粟米。佢塊細…"
+    },
+    {
+      "week": 25,
+      "title": "第25週 · 嫩白椰菜花",
+      "url": "/audio/weeks/zh-HK/week-25.mp3",
+      "durationSec": 42.8,
+      "bytes": 257192,
+      "scriptPreview": "準媽媽晚安，如果食完晚飯覺得個胃有少少頂住，今晚可以將上半身嘅枕頭墊高少少瞓。懷孕第二十五週嘅 BB 全長大約三十四點六厘米，似一朵鬆軟…"
+    },
+    {
+      "week": 26,
+      "title": "第26週 · 脆嫩西生菜",
+      "url": "/audio/weeks/zh-HK/week-26.mp3",
+      "durationSec": 39.6,
+      "bytes": 238472,
+      "scriptPreview": "準媽媽晚安，今個星期有一個特別溫柔嘅時刻，BB 合埋咗幾個月嘅小眼睛終於慢慢睜開啦。懷孕第二十六週嘅佢全長大約三十五點六厘米，似一棵水靈…"
+    },
+    {
+      "week": 27,
+      "title": "第27週 · 圓潤紫椰菜",
+      "url": "/audio/weeks/zh-HK/week-27.mp3",
+      "durationSec": 40.4,
+      "bytes": 243080,
+      "scriptPreview": "準媽媽晚安，我哋正企喺孕中期最後一站，回頭睇一路行過嚟真係好唔容易。懷孕第二十七週嘅 BB 全長大約三十六點六厘米，重近九百克，似一粒圓…"
+    },
+    {
+      "week": 28,
+      "title": "第28週 · 紫亮大茄子",
+      "url": "/audio/weeks/zh-HK/week-28.mp3",
+      "durationSec": 44.9,
+      "bytes": 270296,
+      "scriptPreview": "準媽媽晚安，歡迎溫柔踏入孕晚期，距離真正攬實 BB 又行近咗一大步。懷孕第二十八週嘅 BB 體重正式突破一公斤，似一隻紫亮飽滿嘅大茄子。…"
+    },
+    {
+      "week": 29,
+      "title": "第29週 · 奶油小南瓜",
+      "url": "/audio/weeks/zh-HK/week-29.mp3",
+      "durationSec": 42.7,
+      "bytes": 257048,
+      "scriptPreview": "準媽媽晚安，打側身喺兩個膝頭之間夾個軟枕頭，等辛勞咗成日嘅腰背鬆一口大氣啦。懷孕第二十九週嘅 BB 重約一點一五公斤，似一隻圓滾滾、甜絲…"
+    },
+    {
+      "week": 30,
+      "title": "第30週 · 大圓椰菜",
+      "url": "/audio/weeks/zh-HK/week-30.mp3",
+      "durationSec": 45.5,
+      "bytes": 273461,
+      "scriptPreview": "準媽媽晚安，日頭行樓梯或者講嘢急咗少少，係咪偶爾覺得有啲喘氣呢，快啲攤低緩一緩啦。懷孕第三十週嘅 BB 全長大約四十厘米，重約一點三公斤…"
+    },
+    {
+      "week": 31,
+      "title": "第31週 · 清甜大青椰",
+      "url": "/audio/weeks/zh-HK/week-31.mp3",
+      "durationSec": 43.0,
+      "bytes": 258488,
+      "scriptPreview": "準媽媽晚安，今日有冇好好錫住自己嘅骨盆同腰背呀。懷孕第三十一週嘅 BB 體重長到三斤，似一粒圓潤清甜嘅大青椰。佢大腦神經突觸正爆發式飛快…"
+    },
+    {
+      "week": 32,
+      "title": "第32週 · 飽滿哈密瓜",
+      "url": "/audio/weeks/zh-HK/week-32.mp3",
+      "durationSec": 51.0,
+      "bytes": 306872,
+      "scriptPreview": "準媽媽晚安，輕輕撫摸圓潤嘅肚皮，感受掌心下面暖笠笠嘅陪伴。懷孕第三十二週嘅 BB 全長大約四十二點四厘米，重約一點七公斤，似一粒香氣濃郁…"
+    },
+    {
+      "week": 33,
+      "title": "第33週 · 金黃大菠蘿",
+      "url": "/audio/weeks/zh-HK/week-33.mp3",
+      "durationSec": 44.0,
+      "bytes": 264392,
+      "scriptPreview": "準媽媽晚安，今晚要靜靜讚下你，因為你正做緊一件超級偉大嘅事。懷孕第三十三週嘅 BB 重約一點九公斤，似一個飽滿香甜嘅金黃菠蘿。就喺呢一刻…"
+    },
+    {
+      "week": 34,
+      "title": "第34週 · 甜脆網紋瓜",
+      "url": "/audio/weeks/zh-HK/week-34.mp3",
+      "durationSec": 46.5,
+      "bytes": 279368,
+      "scriptPreview": "準媽媽晚安，先深吸一口安心嘅空氣，滿三十四週係一個特別踏實嘅安全里程碑。懷孕第三十四週嘅 BB 全長大約四十五厘米，體重超過四斤三兩，似…"
+    },
+    {
+      "week": 35,
+      "title": "第35週 · 蜜露甜瓜",
+      "url": "/audio/weeks/zh-HK/week-35.mp3",
+      "durationSec": 44.9,
+      "bytes": 270149,
+      "scriptPreview": "準媽媽晚安，去到孕晚期嘅衝刺階段，每日多休息一陣都係對 BB 最好嘅愛惜。懷孕第三十五週嘅 BB 重約兩點四公斤，似一粒飽滿水潤嘅蜜露甜…"
+    },
+    {
+      "week": 36,
+      "title": "第36週 · 清爽大木瓜",
+      "url": "/audio/weeks/zh-HK/week-36.mp3",
+      "durationSec": 42.7,
+      "bytes": 257048,
+      "scriptPreview": "準媽媽晚安，呢幾日係咪覺得胸口忽然鬆快咗好多，呼吸都比前陣子順暢咗呢。懷孕第三十六週嘅 BB 全長大約四十七點四厘米，重約五斤二兩，似一…"
+    },
+    {
+      "week": 37,
+      "title": "第37週 · 清香小冬瓜",
+      "url": "/audio/weeks/zh-HK/week-37.mp3",
+      "durationSec": 46.7,
+      "bytes": 280952,
+      "scriptPreview": "準媽媽晚安，喺心底撒一把溫柔花瓣啦，恭喜你滿三十七週，BB 正式足月啦。而家嘅佢全長大約四十八點六厘米，重近五斤七兩，似一段圓實清香嘅小…"
+    },
+    {
+      "week": 38,
+      "title": "第38週 · 圓潤小冬瓜",
+      "url": "/audio/weeks/zh-HK/week-38.mp3",
+      "durationSec": 46.7,
+      "bytes": 280664,
+      "scriptPreview": "準媽媽晚安，好好享受下呢段只屬於你哋母子合體獨處嘅珍貴寧靜時光啦。懷孕第三十八週嘅 BB 身長已經接近五十厘米，體重超過六斤，似一隻圓潤…"
+    },
+    {
+      "week": 39,
+      "title": "第39週 · 飽滿小西瓜",
+      "url": "/audio/weeks/zh-HK/week-39.mp3",
+      "durationSec": 45.2,
+      "bytes": 271592,
+      "scriptPreview": "準媽媽晚安，歡迎嚟到三十九週完全足月嘅黃金週，BB 隨時可能會揀個靚日子嚟拍門啦。而家嘅佢平均身長五十點七厘米，重約六斤半，似一個圓鼓鼓…"
+    },
+    {
+      "week": 40,
+      "title": "第40週 · 甜蜜大西瓜",
+      "url": "/audio/weeks/zh-HK/week-40.mp3",
+      "durationSec": 49.0,
+      "bytes": 294344,
+      "scriptPreview": "準媽媽晚安，終於行到第四十週呢個滿懷期盼嘅重逢週啦。你嘅 BB 而家身長大約五十一厘米，重約六點八到七斤，似一個沉甸甸嘅甜蜜大西瓜，全身…"
+    }
+  ]
+}

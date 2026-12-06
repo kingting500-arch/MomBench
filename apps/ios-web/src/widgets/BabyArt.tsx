@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { sizeForWeek } from '../lib/gestation';
+import { pick } from '../i18n';
+import { useApp } from '../state/store';
 
 /**
  * Maps gestational weeks 1–40 to 12 bespoke hand-painted botanical watercolor
@@ -22,17 +24,19 @@ export function watercolorArtForWeek(week: number): string {
 }
 
 export function BabyArt({ week, size = 184 }: { week: number; size?: number }) {
-  const s = sizeForWeek(week);
+  const { locale } = useApp();
+  const s = sizeForWeek(week, locale);
   const src = watercolorArtForWeek(week);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const useFallback = failedSrc === src;
+  const alt = pick(locale, `宝宝本周像${s.name}`, `Baby this week is the size of a ${s.name}`, `BB 今個星期好似${s.name}`);
 
   if (!useFallback) {
     return (
       <div className="baby-wc-stage" style={{ width: size, height: size }}>
         <img
           src={src}
-          alt={`宝宝本周像${s.name}`}
+          alt={alt}
           width={size}
           height={size}
           className="baby-wc-img"
@@ -47,7 +51,7 @@ export function BabyArt({ week, size = 184 }: { week: number; size?: number }) {
   /* Graceful botanical SVG fallback if offline before first precache */
   const id = `ba${week}`;
   return (
-    <svg width={size} height={size} viewBox="0 0 200 200" role="img" aria-label={`宝宝本周像${s.name}`} className="baby-art">
+    <svg width={size} height={size} viewBox="0 0 200 200" role="img" aria-label={alt} className="baby-art">
       <defs>
         <radialGradient id={`${id}-halo`} cx="50%" cy="50%" r="50%">
           <stop offset="0" stopColor="#FCE8A6" stopOpacity="0.82" />

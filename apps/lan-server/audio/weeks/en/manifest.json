@@ -1,0 +1,328 @@
+{
+  "lang": "en",
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Aoede",
+  "total": 40,
+  "items": [
+    {
+      "week": 1,
+      "title": "Week 1 · A Gentle Beginning",
+      "url": "/audio/weeks/en/week-01.mp3",
+      "durationSec": 34.4,
+      "bytes": 207225,
+      "scriptPreview": "Good evening, mama. Gently close your eyes and take a slow, comforti…"
+    },
+    {
+      "week": 2,
+      "title": "Week 2 · Morning Dewdrop",
+      "url": "/audio/weeks/en/week-02.mp3",
+      "durationSec": 31.7,
+      "bytes": 191094,
+      "scriptPreview": "Good evening, mama. Let the busyness of the day melt away as you set…"
+    },
+    {
+      "week": 3,
+      "title": "Week 3 · Tiny Berry Cluster",
+      "url": "/audio/weeks/en/week-03.mp3",
+      "durationSec": 35.2,
+      "bytes": 211977,
+      "scriptPreview": "Good evening, mama. Pull the soft blanket up and listen to the quiet…"
+    },
+    {
+      "week": 4,
+      "title": "Week 4 · Poppy Seed",
+      "url": "/audio/weeks/en/week-04.mp3",
+      "durationSec": 36.3,
+      "bytes": 218737,
+      "scriptPreview": "Good evening, mama. Give yourself a warm embrace tonight and welcome…"
+    },
+    {
+      "week": 5,
+      "title": "Week 5 · Sesame Seed",
+      "url": "/audio/weeks/en/week-05.mp3",
+      "durationSec": 38.9,
+      "bytes": 234002,
+      "scriptPreview": "Good evening, mama. Dim the lights, rest your hand softly over your …"
+    },
+    {
+      "week": 6,
+      "title": "Week 6 · Pomegranate Seed",
+      "url": "/audio/weeks/en/week-06.mp3",
+      "durationSec": 36.2,
+      "bytes": 217591,
+      "scriptPreview": "Good evening, mama. If your appetite felt a little picky today, curl…"
+    },
+    {
+      "week": 7,
+      "title": "Week 7 · Plump Blueberry",
+      "url": "/audio/weeks/en/week-07.mp3",
+      "durationSec": 35.3,
+      "bytes": 212118,
+      "scriptPreview": "Good evening, mama. Set down the weight of the day and listen closel…"
+    },
+    {
+      "week": 8,
+      "title": "Week 8 · Tender Raspberry",
+      "url": "/audio/weeks/en/week-08.mp3",
+      "durationSec": 39.0,
+      "bytes": 234727,
+      "scriptPreview": "Good evening, mama. Stretch out your legs and let gentle drowsiness …"
+    },
+    {
+      "week": 9,
+      "title": "Week 9 · Red Cherry",
+      "url": "/audio/weeks/en/week-09.mp3",
+      "durationSec": 34.7,
+      "bytes": 208513,
+      "scriptPreview": "Good evening, mama. Place a warm palm gently over your tummy and whi…"
+    },
+    {
+      "week": 10,
+      "title": "Week 10 · Sweet Kumquat",
+      "url": "/audio/weeks/en/week-10.mp3",
+      "durationSec": 36.6,
+      "bytes": 220325,
+      "scriptPreview": "Good evening, mama. Before you drift off, give yourself a heartfelt …"
+    },
+    {
+      "week": 11,
+      "title": "Week 11 · Soft Fig",
+      "url": "/audio/weeks/en/week-11.mp3",
+      "durationSec": 39.1,
+      "bytes": 235440,
+      "scriptPreview": "Good evening, mama. Snuggle into your pillow and hear what is new at…"
+    },
+    {
+      "week": 12,
+      "title": "Week 12 · Fresh Lime",
+      "url": "/audio/weeks/en/week-12.mp3",
+      "durationSec": 35.8,
+      "bytes": 215570,
+      "scriptPreview": "Good evening, mama. Warm congratulations, because you are just steps…"
+    },
+    {
+      "week": 13,
+      "title": "Week 13 · Velvety Peach",
+      "url": "/audio/weeks/en/week-13.mp3",
+      "durationSec": 40.4,
+      "bytes": 242789,
+      "scriptPreview": "Good evening, mama. Tonight feels extra peaceful, with the sunny sec…"
+    },
+    {
+      "week": 14,
+      "title": "Week 14 · Sunlit Lemon",
+      "url": "/audio/weeks/en/week-14.mp3",
+      "durationSec": 34.5,
+      "bytes": 207364,
+      "scriptPreview": "Good evening, mama. Welcome warmly to the second trimester, often th…"
+    },
+    {
+      "week": 15,
+      "title": "Week 15 · Crisp Apple",
+      "url": "/audio/weeks/en/week-15.mp3",
+      "durationSec": 35.2,
+      "bytes": 211971,
+      "scriptPreview": "Good evening, mama. Turn gently onto your side and tuck a soft pillo…"
+    },
+    {
+      "week": 16,
+      "title": "Week 16 · Creamy Avocado",
+      "url": "/audio/weeks/en/week-16.mp3",
+      "durationSec": 32.2,
+      "bytes": 193686,
+      "scriptPreview": "Good evening, mama. Keep your voice soft and warm tonight, because a…"
+    },
+    {
+      "week": 17,
+      "title": "Week 17 · Sweet Pear",
+      "url": "/audio/weeks/en/week-17.mp3",
+      "durationSec": 31.7,
+      "bytes": 190802,
+      "scriptPreview": "Good evening, mama. You carried your little one all day long, and no…"
+    },
+    {
+      "week": 18,
+      "title": "Week 18 · Sweet Bell Pepper",
+      "url": "/audio/weeks/en/week-18.mp3",
+      "durationSec": 37.7,
+      "bytes": 226809,
+      "scriptPreview": "Good evening, mama. Tonight, let go of worrying about the perfect sl…"
+    },
+    {
+      "week": 19,
+      "title": "Week 19 · Golden Mango",
+      "url": "/audio/weeks/en/week-19.mp3",
+      "durationSec": 33.6,
+      "bytes": 202180,
+      "scriptPreview": "Good evening, mama. Stretch your calves gently and let warm comfort …"
+    },
+    {
+      "week": 20,
+      "title": "Week 20 · Sweet Banana",
+      "url": "/audio/weeks/en/week-20.mp3",
+      "durationSec": 35.7,
+      "bytes": 214996,
+      "scriptPreview": "Good evening, mama. Tonight calls for a quiet celebration, because y…"
+    },
+    {
+      "week": 21,
+      "title": "Week 21 · Crisp Carrot",
+      "url": "/audio/weeks/en/week-21.mp3",
+      "durationSec": 36.4,
+      "bytes": 219028,
+      "scriptPreview": "Good evening, mama. If your ankles felt slightly puffy this evening,…"
+    },
+    {
+      "week": 22,
+      "title": "Week 22 · Warm Papaya",
+      "url": "/audio/weeks/en/week-22.mp3",
+      "durationSec": 30.5,
+      "bytes": 183459,
+      "scriptPreview": "Good evening, mama. Have you noticed how quiet baby stays while you …"
+    },
+    {
+      "week": 23,
+      "title": "Week 23 · Ruby Grapefruit",
+      "url": "/audio/weeks/en/week-23.mp3",
+      "durationSec": 33.9,
+      "bytes": 204199,
+      "scriptPreview": "Good evening, mama. Here is a heartwarming milestone tonight: your b…"
+    },
+    {
+      "week": 24,
+      "title": "Week 24 · Sweet Corn",
+      "url": "/audio/weeks/en/week-24.mp3",
+      "durationSec": 42.4,
+      "bytes": 254882,
+      "scriptPreview": "Good evening, mama. Close your eyes and picture your little one rest…"
+    },
+    {
+      "week": 25,
+      "title": "Week 25 · Tender Cauliflower",
+      "url": "/audio/weeks/en/week-25.mp3",
+      "durationSec": 37.1,
+      "bytes": 223354,
+      "scriptPreview": "Good evening, mama. If dinner left your stomach feeling slightly ful…"
+    },
+    {
+      "week": 26,
+      "title": "Week 26 · Crisp Lettuce",
+      "url": "/audio/weeks/en/week-26.mp3",
+      "durationSec": 34.0,
+      "bytes": 204629,
+      "scriptPreview": "Good evening, mama. A truly magical moment arrives this week: after …"
+    },
+    {
+      "week": 27,
+      "title": "Week 27 · Round Red Cabbage",
+      "url": "/audio/weeks/en/week-27.mp3",
+      "durationSec": 37.0,
+      "bytes": 222345,
+      "scriptPreview": "Good evening, mama. You have arrived at the closing week of the seco…"
+    },
+    {
+      "week": 28,
+      "title": "Week 28 · Glossy Eggplant",
+      "url": "/audio/weeks/en/week-28.mp3",
+      "durationSec": 37.6,
+      "bytes": 226087,
+      "scriptPreview": "Good evening, mama. Welcome gently into the third trimester, the fin…"
+    },
+    {
+      "week": 29,
+      "title": "Week 29 · Honey Pumpkin",
+      "url": "/audio/weeks/en/week-29.mp3",
+      "durationSec": 32.5,
+      "bytes": 195557,
+      "scriptPreview": "Good evening, mama. Lie comfortably on your side and tuck a soft pil…"
+    },
+    {
+      "week": 30,
+      "title": "Week 30 · Garden Cabbage",
+      "url": "/audio/weeks/en/week-30.mp3",
+      "durationSec": 35.7,
+      "bytes": 214710,
+      "scriptPreview": "Good evening, mama. If stairs or quick conversations leave you catch…"
+    },
+    {
+      "week": 31,
+      "title": "Week 31 · Young Coconut",
+      "url": "/audio/weeks/en/week-31.mp3",
+      "durationSec": 33.0,
+      "bytes": 198725,
+      "scriptPreview": "Good evening, mama. Let us give your hard-working hips and back some…"
+    },
+    {
+      "week": 32,
+      "title": "Week 32 · Sweet Cantaloupe",
+      "url": "/audio/weeks/en/week-32.mp3",
+      "durationSec": 35.6,
+      "bytes": 214280,
+      "scriptPreview": "Good evening, mama. Rest both hands lightly on your round belly and …"
+    },
+    {
+      "week": 33,
+      "title": "Week 33 · Golden Pineapple",
+      "url": "/audio/weeks/en/week-33.mp3",
+      "durationSec": 37.5,
+      "bytes": 225944,
+      "scriptPreview": "Good evening, mama. Tonight, pause for a quiet moment to admire some…"
+    },
+    {
+      "week": 34,
+      "title": "Week 34 · Honeydew Melon",
+      "url": "/audio/weeks/en/week-34.mp3",
+      "durationSec": 32.3,
+      "bytes": 194406,
+      "scriptPreview": "Good evening, mama. Breathe in a deep sense of peace tonight, becaus…"
+    },
+    {
+      "week": 35,
+      "title": "Week 35 · Dewy Melon",
+      "url": "/audio/weeks/en/week-35.mp3",
+      "durationSec": 36.1,
+      "bytes": 217298,
+      "scriptPreview": "Good evening, mama. Here in the home stretch, every extra nap and un…"
+    },
+    {
+      "week": 36,
+      "title": "Week 36 · Ripe Papaya",
+      "url": "/audio/weeks/en/week-36.mp3",
+      "durationSec": 33.4,
+      "bytes": 201171,
+      "scriptPreview": "Good evening, mama. Have you noticed your breathing feeling slightly…"
+    },
+    {
+      "week": 37,
+      "title": "Week 37 · Sweet Winter Melon",
+      "url": "/audio/weeks/en/week-37.mp3",
+      "durationSec": 38.2,
+      "bytes": 229978,
+      "scriptPreview": "Good evening, mama. Scatter a handful of quiet celebration petals in…"
+    },
+    {
+      "week": 38,
+      "title": "Week 38 · Plump Squash",
+      "url": "/audio/weeks/en/week-38.mp3",
+      "durationSec": 34.9,
+      "bytes": 209812,
+      "scriptPreview": "Good evening, mama. Savor these precious quiet evenings while you an…"
+    },
+    {
+      "week": 39,
+      "title": "Week 39 · Baby Watermelon",
+      "url": "/audio/weeks/en/week-39.mp3",
+      "durationSec": 34.8,
+      "bytes": 209671,
+      "scriptPreview": "Good evening, mama. Welcome to thirty-nine weeks, full term and gold…"
+    },
+    {
+      "week": 40,
+      "title": "Week 40 · Sweet Watermelon",
+      "url": "/audio/weeks/en/week-40.mp3",
+      "durationSec": 40.6,
+      "bytes": 244520,
+      "scriptPreview": "Good evening, mama. You have arrived at week forty, the long-awaited…"
+    }
+  ]
+}

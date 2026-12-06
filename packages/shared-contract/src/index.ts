@@ -8,6 +8,8 @@
 // 1. Core Pregnancy Profile & Gestation Lifecycle
 // ============================================================================
 
+export type AppLocale = 'zh-CN' | 'en' | 'zh-HK';
+
 export type Trimester = 1 | 2 | 3;
 
 export interface PregnancyProfile {
@@ -256,6 +258,7 @@ export interface DietScanRequest {
   textQuery?: string;
   productOrShopName?: string;
   clientUuid: string;
+  locale?: AppLocale;
 }
 
 export interface DietScanResponse {
@@ -348,6 +351,7 @@ export interface GeneratedRecipe {
 export interface GenerateRecipesRequest {
   cravingMood: string;
   pantryItems?: string;
+  locale?: AppLocale;
 }
 
 export interface GenerateRecipesResponse {
@@ -701,6 +705,7 @@ export interface InboxIngestRequest {
   text?: string;
   imageBase64?: string;
   url?: string;
+  locale?: AppLocale;
 }
 
 export type InboxRouteTarget =
@@ -733,6 +738,7 @@ export interface CompanionChatRequest {
   topicId?: string;
   message: string;
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
+  locale?: AppLocale;
 }
 
 export interface CompanionChatResponse {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FoodSafetyItem, MedSkincareItem, MedSkincareKind, ScanType, TrafficLightLevel } from '@mombench/shared-contract';
 import { useApp } from '../state/store';
+import { foodCatLabel, foodLevelText, medCatLabel, medLevelText, pick, type Locale } from '../i18n';
 import { ensureFoods, foodsCount, foodsSource, onFoodsChanged, searchFoods } from '../offline/foodSearch';
 import { ensureMeds, medsCount, medsSource, onMedsChanged, searchMeds } from '../offline/medSearch';
 import { SectionHead, Empty } from '../design-system/components';
@@ -14,32 +15,69 @@ import { RecipeStudio } from '../widgets/RecipeStudio';
 type LookupMode = 'food' | 'med';
 
 const CATS = ['全部', '饮品奶茶', '水产海鲜', '时令水果', '肉禽蛋', '蔬菜菌菇', '主食杂粮', '零食调料', '中药滋补'];
-const LEVELS: Array<{ v: TrafficLightLevel | 'all'; label: string; cls: string }> = [
-  { v: 'all', label: '全部', cls: '' },
-  { v: 'green', label: '🟢 安心吃', cls: 'sage' },
-  { v: 'yellow', label: '🟡 适量吃', cls: 'amber' },
-  { v: 'red', label: '🔴 严禁吃', cls: 'coral' },
-];
-const HOT = ['三文鱼', '螃蟹', '奶茶', '咖啡', '西瓜', '溏心蛋', '榴莲', '火锅', '小龙虾', '荔枝', '酸奶', '羊肉'];
+function getFoodLevels(locale: Locale): Array<{ v: TrafficLightLevel | 'all'; label: string; cls: string }> {
+  return [
+    { v: 'all', label: pick(locale, '全部', 'All', '全部'), cls: '' },
+    { v: 'green', label: `🟢 ${foodLevelText(locale, 'green')}`, cls: 'sage' },
+    { v: 'yellow', label: `🟡 ${foodLevelText(locale, 'yellow')}`, cls: 'amber' },
+    { v: 'red', label: `🔴 ${foodLevelText(locale, 'red')}`, cls: 'coral' },
+  ];
+}
+function getHotFoods(locale: Locale): Array<{ label: string; query: string }> {
+  return [
+    { label: pick(locale, '三文鱼', 'Salmon', '三文魚'), query: '三文鱼' },
+    { label: pick(locale, '螃蟹', 'Crab', '螃蟹'), query: '螃蟹' },
+    { label: pick(locale, '奶茶', 'Milk Tea', '奶茶'), query: '奶茶' },
+    { label: pick(locale, '咖啡', 'Coffee', '咖啡'), query: '咖啡' },
+    { label: pick(locale, '西瓜', 'Watermelon', '西瓜'), query: '西瓜' },
+    { label: pick(locale, '溏心蛋', 'Soft Egg', '溏心蛋'), query: '溏心蛋' },
+    { label: pick(locale, '榴莲', 'Durian', '榴槤'), query: '榴莲' },
+    { label: pick(locale, '火锅', 'Hotpot', '打邊爐'), query: '火锅' },
+    { label: pick(locale, '小龙虾', 'Crayfish', '小龍蝦'), query: '小龙虾' },
+    { label: pick(locale, '荔枝', 'Lychee', '荔枝'), query: '荔枝' },
+    { label: pick(locale, '酸奶', 'Yogurt', '乳酪'), query: '酸奶' },
+    { label: pick(locale, '羊肉', 'Lamb', '羊肉'), query: '羊肉' },
+  ];
+}
 
-const MED_KINDS: Array<{ v: MedSkincareKind | 'all'; label: string }> = [
-  { v: 'all', label: '全部' },
-  { v: 'medication', label: '💊 孕期用药' },
-  { v: 'skincare', label: '🧴 护肤美妆' },
-];
+function getMedKinds(locale: Locale): Array<{ v: MedSkincareKind | 'all'; label: string }> {
+  return [
+    { v: 'all', label: pick(locale, '全部', 'All', '全部') },
+    { v: 'medication', label: pick(locale, '💊 孕期用药', '💊 Medications', '💊 孕期用藥') },
+    { v: 'skincare', label: pick(locale, '🧴 护肤美妆', '🧴 Skincare', '🧴 護膚美妝') },
+  ];
+}
 const MED_ONLY_CATS = ['退烧镇痛', '感冒止咳', '抗感染抗生素', '胃肠止吐通便', '过敏外用药', '孕期补充剂'];
 const SKINCARE_ONLY_CATS = ['护肤保湿清洁', '功效抗老祛痘', '彩妆防晒美发'];
-const MED_LEVELS: Array<{ v: TrafficLightLevel | 'all'; label: string; cls: string }> = [
-  { v: 'all', label: '全部', cls: '' },
-  { v: 'green', label: '🟢 安心用', cls: 'sage' },
-  { v: 'yellow', label: '🟡 谨慎用', cls: 'amber' },
-  { v: 'red', label: '🔴 禁用', cls: 'coral' },
-];
-const MED_HOT = ['对乙酰氨基酚', '布洛芬', '视黄醇/A醇', '水杨酸', '烟酰胺', '乳果糖', '头孢', '防晒霜'];
+function getMedLevels(locale: Locale): Array<{ v: TrafficLightLevel | 'all'; label: string; cls: string }> {
+  return [
+    { v: 'all', label: pick(locale, '全部', 'All', '全部'), cls: '' },
+    { v: 'green', label: `🟢 ${medLevelText(locale, 'green')}`, cls: 'sage' },
+    { v: 'yellow', label: `🟡 ${medLevelText(locale, 'yellow')}`, cls: 'amber' },
+    { v: 'red', label: `🔴 ${medLevelText(locale, 'red')}`, cls: 'coral' },
+  ];
+}
+function getMedHot(locale: Locale): Array<{ label: string; query: string }> {
+  return [
+    { label: pick(locale, '对乙酰氨基酚', 'Acetaminophen', '撲熱息痛'), query: '对乙酰氨基酚' },
+    { label: pick(locale, '布洛芬', 'Ibuprofen', '布洛芬'), query: '布洛芬' },
+    { label: pick(locale, '视黄醇/A醇', 'Retinol', '視黃醇/A醇'), query: '视黄醇/A醇' },
+    { label: pick(locale, '水杨酸', 'Salicylic Acid', '水楊酸'), query: '水杨酸' },
+    { label: pick(locale, '烟酰胺', 'Niacinamide', '煙酰胺'), query: '烟酰胺' },
+    { label: pick(locale, '乳果糖', 'Lactulose', '乳果糖'), query: '乳果糖' },
+    { label: pick(locale, '头孢', 'Cephalosporin', '頭孢'), query: '头孢' },
+    { label: pick(locale, '防晒霜', 'Sunscreen', '防曬霜'), query: '防晒霜' },
+  ];
+}
 
 export default function DietPage() {
-  const { online } = useApp();
+  const { online, locale } = useApp();
   const [mode, setMode] = useState<LookupMode>('food');
+  const levels = getFoodLevels(locale);
+  const hotFoods = getHotFoods(locale);
+  const medKinds = getMedKinds(locale);
+  const medLevels = getMedLevels(locale);
+  const medHot = getMedHot(locale);
 
   // Food state
   const [q, setQ] = useState('');
@@ -108,20 +146,22 @@ export default function DietPage() {
     <div className="page">
       <div className="page-grid two">
         <div className="col">
-          <div className="capsule diet-mode-capsule" data-side={mode} role="group" aria-label="切换饮食查询或用药护肤查询">
+          <div className="capsule diet-mode-capsule" data-side={mode} role="group" aria-label={pick(locale, '切换饮食查询或用药护肤查询', 'Switch Food or Medication/Skincare safety', '切換飲食查詢或用藥護膚查詢')}>
             <span className="capsule-thumb" />
             <button type="button" aria-pressed={mode === 'food'} onClick={() => setMode('food')}>
-              🍽️ 饮食能不能吃
+              {pick(locale, '🍽️ 饮食能不能吃', '🍽️ Food Safety', '🍽️ 飲食食唔食得')}
             </button>
             <button type="button" aria-pressed={mode === 'med'} onClick={() => setMode('med')}>
-              💊 用药 / 护肤能不能用
+              {pick(locale, '💊 用药 / 护肤能不能用', '💊 Meds & Skincare', '💊 用藥 / 護膚用唔用得')}
             </button>
           </div>
 
           {mode === 'food' ? (
             <>
               <section className="diet-hero">
-                <h1 className="diet-title">想吃什么，问一下就安心</h1>
+                <h1 className="diet-title">
+                  {pick(locale, '想吃什么，问一下就安心', 'Craving something? Check in a second', '想食乜嘢，查一查就安心')}
+                </h1>
                 <div className="search">
                   <span className="search-icon">
                     <IconSearch />
@@ -132,25 +172,25 @@ export default function DietPage() {
                     inputMode="search"
                     enterKeyHint="search"
                     autoComplete="off"
-                    placeholder="搜食物或拼音首字母，如 swy"
+                    placeholder={pick(locale, '搜食物或拼音首字母，如 swy', 'Search foods, e.g. salmon / coffee / enoki', '搜尋食物或拼音，例如 三文魚 / 咖啡 / swy')}
                     value={q}
                     onChange={(e) => {
                       setQ(e.target.value);
                       setLimit(40);
                     }}
-                    aria-label="搜索食物"
+                    aria-label={pick(locale, '搜索食物', 'Search foods', '搜尋食物')}
                   />
                   {q ? (
                     <button
                       className="search-cam"
                       style={{ background: 'var(--card-sunk)', color: 'var(--ink-2)' }}
                       onClick={() => setQ('')}
-                      aria-label="清空"
+                      aria-label={pick(locale, '清空', 'Clear', '清空')}
                     >
                       <IconClose />
                     </button>
                   ) : (
-                    <button className="search-cam" onClick={() => setScan('package_label')} aria-label="拍配料表">
+                    <button className="search-cam" onClick={() => setScan('package_label')} aria-label={pick(locale, '拍配料表', 'Scan ingredient label', '影配料表')}>
                       <IconCamera />
                     </button>
                   )}
@@ -158,19 +198,22 @@ export default function DietPage() {
                 {!searching && (
                   <div className="scan-trio">
                     <button onClick={() => setScan('package_label')}>
-                      <span>🏷️</span>拍配料表
+                      <span>🏷️</span>
+                      {pick(locale, '拍配料表', 'Scan Label', '影配料表')}
                     </button>
                     <button onClick={() => setScan('restaurant_menu')}>
-                      <span>📜</span>拍菜单
+                      <span>📜</span>
+                      {pick(locale, '拍菜单', 'Scan Menu', '影餐牌')}
                     </button>
                     <button onClick={() => setScan('dish_photo')}>
-                      <span>🍲</span>拍餐盘
+                      <span>🍲</span>
+                      {pick(locale, '拍餐盘', 'Scan Dish', '影餐盤')}
                     </button>
                   </div>
                 )}
               </section>
 
-              <div className="hscroll" role="group" aria-label="食物分类">
+              <div className="hscroll" role="group" aria-label={pick(locale, '食物分类', 'Food categories', '食物分類')}>
                 {CATS.map((c) => (
                   <button
                     key={c}
@@ -181,12 +224,12 @@ export default function DietPage() {
                       setLimit(40);
                     }}
                   >
-                    {c}
+                    {foodCatLabel(locale, c)}
                   </button>
                 ))}
               </div>
-              <div className="hscroll" role="group" aria-label="红绿灯筛选" style={{ marginTop: -6 }}>
-                {LEVELS.map((l) => (
+              <div className="hscroll" role="group" aria-label={pick(locale, '红绿灯筛选', 'Safety level filter', '紅綠燈篩選')} style={{ marginTop: -6 }}>
+                {levels.map((l) => (
                   <button
                     key={l.v}
                     className={`chip ${l.cls}`}
@@ -204,11 +247,11 @@ export default function DietPage() {
               {!q && cat === '全部' && level === 'all' && (
                 <div className="row wrap" style={{ gap: 8 }}>
                   <span className="tiny faint" style={{ width: '100%' }}>
-                    大家常问
+                    {pick(locale, '大家常问', 'Most Checked', '大家常問')}
                   </span>
-                  {HOT.map((h) => (
-                    <button key={h} className="tag" style={{ minHeight: 36, padding: '0 14px', fontSize: 13.5 }} onClick={() => setQ(h)}>
-                      {h}
+                  {hotFoods.map((h) => (
+                    <button key={h.query} className="tag" style={{ minHeight: 36, padding: '0 14px', fontSize: 13.5 }} onClick={() => setQ(h.label)}>
+                      {h.label}
                     </button>
                   ))}
                 </div>
@@ -216,10 +259,20 @@ export default function DietPage() {
 
               <section className="card food-list">
                 <div className="row between tiny faint" style={{ marginBottom: 6 }}>
-                  <span>{searching || filtering ? `找到 ${totalMatches} 条` : '食物目录'}</span>
                   <span>
-                    {total ? `${total} 种 · ` : ''}
-                    {src === 'server' || src === 'idb' ? (online ? '已离线缓存' : '离线字典') : src === 'bundled' ? '内置字典' : '加载中'}
+                    {searching || filtering
+                      ? pick(locale, `找到 ${totalMatches} 条`, `${totalMatches} matches`, `搵到 ${totalMatches} 條`)
+                      : pick(locale, '食物目录', 'Food Directory', '食物目錄')}
+                  </span>
+                  <span>
+                    {total ? pick(locale, `${total} 种 · `, `${total} items · `, `${total} 種 · `) : ''}
+                    {src === 'server' || src === 'idb'
+                      ? online
+                        ? pick(locale, '已离线缓存', 'Cached offline', '已離線快取')
+                        : pick(locale, '离线字典', 'Offline library', '離線字典')
+                      : src === 'bundled'
+                        ? pick(locale, '内置字典', 'Bundled', '內置字典')
+                        : pick(locale, '加载中', 'Loading', '載入中')}
                   </span>
                 </div>
                 {results.length ? (
@@ -254,7 +307,9 @@ export default function DietPage() {
           ) : (
             <>
               <section className="diet-hero">
-                <h1 className="diet-title">用药护肤，按孕周查安心</h1>
+                <h1 className="diet-title">
+                  {pick(locale, '用药护肤，按孕周查安心', 'Meds & Skincare, Checked by Trimester', '用藥護膚，按孕週查清楚')}
+                </h1>
                 <div className="search">
                   <span className="search-icon">
                     <IconSearch />
@@ -265,20 +320,25 @@ export default function DietPage() {
                     inputMode="search"
                     enterKeyHint="search"
                     autoComplete="off"
-                    placeholder="搜药名、护肤成分或拼音，如 blf / ac / yxa"
+                    placeholder={pick(
+                      locale,
+                      '搜药名、护肤成分或拼音，如 blf / ac / yxa',
+                      'Search meds or skincare, e.g. ibuprofen / retinol / niacinamide',
+                      '搜尋藥名、護膚成分或英文名，如 布洛芬 / retinol / yxa',
+                    )}
                     value={medQ}
                     onChange={(e) => {
                       setMedQ(e.target.value);
                       setMedLimit(40);
                     }}
-                    aria-label="搜索用药或护肤成分"
+                    aria-label={pick(locale, '搜索用药或护肤成分', 'Search medications or skincare', '搜尋用藥或護膚成分')}
                   />
                   {medQ && (
                     <button
                       className="search-cam"
                       style={{ background: 'var(--card-sunk)', color: 'var(--ink-2)' }}
                       onClick={() => setMedQ('')}
-                      aria-label="清空"
+                      aria-label={pick(locale, '清空', 'Clear', '清空')}
                     >
                       <IconClose />
                     </button>
@@ -286,8 +346,8 @@ export default function DietPage() {
                 </div>
               </section>
 
-              <div className="hscroll" role="group" aria-label="用药或护肤类型">
-                {MED_KINDS.map((k) => (
+              <div className="hscroll" role="group" aria-label={pick(locale, '用药或护肤类型', 'Kind filter', '用藥或護膚類型')}>
+                {medKinds.map((k) => (
                   <button
                     key={k.v}
                     className="chip"
@@ -303,7 +363,7 @@ export default function DietPage() {
                 ))}
               </div>
 
-              <div className="hscroll" role="group" aria-label="用药与护肤分类" style={{ marginTop: -6 }}>
+              <div className="hscroll" role="group" aria-label={pick(locale, '用药与护肤分类', 'Categories', '用藥與護膚分類')} style={{ marginTop: -6 }}>
                 {medCats.map((c) => (
                   <button
                     key={c}
@@ -314,13 +374,13 @@ export default function DietPage() {
                       setMedLimit(40);
                     }}
                   >
-                    {c}
+                    {medCatLabel(locale, c)}
                   </button>
                 ))}
               </div>
 
-              <div className="hscroll" role="group" aria-label="孕期安全等级筛选" style={{ marginTop: -6 }}>
-                {MED_LEVELS.map((l) => (
+              <div className="hscroll" role="group" aria-label={pick(locale, '孕期安全等级筛选', 'Safety level', '孕期安全等級篩選')} style={{ marginTop: -6 }}>
+                {medLevels.map((l) => (
                   <button
                     key={l.v}
                     className={`chip ${l.cls}`}
@@ -338,19 +398,19 @@ export default function DietPage() {
               {!medQ && !medFiltering && (
                 <div className="row wrap" style={{ gap: 8 }}>
                   <span className="tiny faint" style={{ width: '100%' }}>
-                    高频用药与护肤成分
+                    {pick(locale, '高频用药与护肤成分', 'Common Meds & Actives', '常見用藥與護膚成分')}
                   </span>
-                  {MED_HOT.map((h) => (
+                  {medHot.map((h) => (
                     <button
-                      key={h}
+                      key={h.query}
                       className="tag"
                       style={{ minHeight: 36, padding: '0 14px', fontSize: 13.5 }}
                       onClick={() => {
-                        setMedQ(h);
+                        setMedQ(h.label);
                         setMedLimit(40);
                       }}
                     >
-                      {h}
+                      {h.label}
                     </button>
                   ))}
                 </div>
@@ -358,10 +418,20 @@ export default function DietPage() {
 
               <section className="card food-list">
                 <div className="row between tiny faint" style={{ marginBottom: 6 }}>
-                  <span>{medSearching || medFiltering ? `找到 ${medTotalMatches} 条` : '用药与护肤目录'}</span>
                   <span>
-                    {medTotal ? `${medTotal} 种 · ` : ''}
-                    {medSrc === 'server' || medSrc === 'idb' ? (online ? '已离线缓存' : '离线字典') : medSrc === 'bundled' ? '内置字典' : '加载中'}
+                    {medSearching || medFiltering
+                      ? pick(locale, `找到 ${medTotalMatches} 条`, `${medTotalMatches} matches`, `搵到 ${medTotalMatches} 條`)
+                      : pick(locale, '用药与护肤目录', 'Meds & Skincare Directory', '用藥與護膚目錄')}
+                  </span>
+                  <span>
+                    {medTotal ? pick(locale, `${medTotal} 种 · `, `${medTotal} items · `, `${medTotal} 種 · `) : ''}
+                    {medSrc === 'server' || medSrc === 'idb'
+                      ? online
+                        ? pick(locale, '已离线缓存', 'Cached offline', '已離線快取')
+                        : pick(locale, '离线字典', 'Offline library', '離線字典')
+                      : medSrc === 'bundled'
+                        ? pick(locale, '内置字典', 'Bundled', '內置字典')
+                        : pick(locale, '加载中', 'Loading', '載入中')}
                   </span>
                 </div>
                 {medResults.length ? (
@@ -397,7 +467,10 @@ export default function DietPage() {
         </div>
 
         <div className="col">
-          <SectionHead title="今天吃得怎么样" sub="零卡路里焦虑 · 只看被照顾到了没有" />
+          <SectionHead
+            title={pick(locale, '今天吃得怎么样', 'Today’s Gentle Nourishment', '今日食得點樣')}
+            sub={pick(locale, '零卡路里焦虑 · 只看被照顾到了没有', 'Zero calorie anxiety · Gentle balance only', '零卡路里焦慮 · 只睇有冇好好照顧自己')}
+          />
           <NourishPanel />
           <RecipeStudio />
         </div>

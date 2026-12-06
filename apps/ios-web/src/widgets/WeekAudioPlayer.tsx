@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WeekAudioManifestItem } from '@mombench/shared-contract';
 import { api } from '../api/client';
+import { pick, type Locale } from '../i18n';
 import { kvGet, kvSet } from '../offline/db';
+import { useApp } from '../state/store';
 
 const AUDIO_CACHE_NAME = 'mombench-audio-v1';
 
 type ManifestEntry = Partial<WeekAudioManifestItem> & { week: number };
 
-let manifestPromise: Promise<Record<number, ManifestEntry>> | null = null;
+const manifestPromises: Partial<Record<Locale, Promise<Record<number, ManifestEntry>>>> = {};
 
-async function loadAudioManifest(): Promise<Record<number, ManifestEntry>> {
-  if (manifestPromise) return manifestPromise;
-  manifestPromise = (async () => {
+async function loadAudioManifest(locale: Locale): Promise<Record<number, ManifestEntry>> {
+  const existing = manifestPromises[locale];
+  if (existing) return existing;
+  const p = (async () => {
     const toMap = (items: ManifestEntry[]) => {
       const m: Record<number, ManifestEntry> = {};
       for (const it of items) {
@@ -19,23 +22,29 @@ async function loadAudioManifest(): Promise<Record<number, ManifestEntry>> {
       }
       return m;
     };
+    const kvKey = locale === 'zh-CN' ? 'audio.weeks.manifest' : `audio.weeks.manifest.${locale}`;
+    const apiPath =
+      locale === 'zh-CN'
+        ? '/api/audio/weeks/manifest'
+        : `/api/audio/weeks/manifest?lang=${encodeURIComponent(locale)}`;
     try {
-      const res = await api.get<ManifestEntry[] | { items?: ManifestEntry[] }>('/api/audio/weeks/manifest', 5000);
+      const res = await api.get<ManifestEntry[] | { items?: ManifestEntry[] }>(apiPath, 5000);
       const list = Array.isArray(res) ? res : res?.items;
       if (Array.isArray(list) && list.length) {
         const map = toMap(list);
-        void kvSet('audio.weeks.manifest', list);
+        void kvSet(kvKey, list);
         return map;
       }
     } catch {
       /* offline or not ready yet — fall back to cached manifest or direct URL */
     }
-    const cached = await kvGet<ManifestEntry[]>('audio.weeks.manifest');
+    const cached = await kvGet<ManifestEntry[]>(kvKey);
     const fallback = Array.isArray(cached) ? toMap(cached) : {};
-    if (!Object.keys(fallback).length) manifestPromise = null;
+    if (!Object.keys(fallback).length) delete manifestPromises[locale];
     return fallback;
   })();
-  return manifestPromise;
+  manifestPromises[locale] = p;
+  return p;
 }
 
 function clampWeek(w: number): number {
@@ -43,8 +52,11 @@ function clampWeek(w: number): number {
   return Math.max(1, Math.min(40, Math.round(w)));
 }
 
-function weekAudioUrl(week: number): string {
-  return `/audio/weeks/week-${String(clampWeek(week)).padStart(2, '0')}.mp3`;
+function weekAudioUrl(week: number, locale: Locale): string {
+  const fn = `week-${String(clampWeek(week)).padStart(2, '0')}.mp3`;
+  if (locale === 'en') return `/audio/weeks/en/${fn}`;
+  if (locale === 'zh-HK') return `/audio/weeks/zh-HK/${fn}`;
+  return `/audio/weeks/${fn}`;
 }
 
 function fmtTime(sec: number): string {
@@ -84,6 +96,7 @@ async function cacheAudioForOffline(url: string): Promise<boolean> {
 }
 
 export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
+  const { locale } = useApp();
   const baseWeek = clampWeek(currentWeek);
   const [week, setWeek] = useState<number>(baseWeek);
   const [manifest, setManifest] = useState<Record<number, ManifestEntry>>({});
@@ -102,16 +115,19 @@ export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
 
   useEffect(() => {
     let alive = true;
-    void loadAudioManifest().then((m) => {
+    void loadAudioManifest(locale).then((m) => {
       if (alive) setManifest(m);
     });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [locale]);
 
   const info = manifest[week];
-  const audioUrl = info?.url && /^\/audio\/weeks\/week-\d{2}\.mp3$/.test(info.url) ? info.url : weekAudioUrl(week);
+  const audioUrl =
+    info?.url && /^\/audio\/weeks\/(?:(?:en|zh-HK)\/)?week-\d{2}\.mp3$/.test(info.url)
+      ? info.url
+      : weekAudioUrl(week, locale);
   const effectiveDuration = duration > 0 && Number.isFinite(duration) ? duration : info?.durationSec ?? 0;
 
   useEffect(() => {
@@ -154,16 +170,24 @@ export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
       await el.play();
       setPlaying(true);
       setLoading(false);
-      // Warm offline cache in the background so mom can replay away from home
       void cacheAudioForOffline(audioUrl).then((ok) => {
         if (ok) setCached(true);
       });
     } catch {
       setPlaying(false);
       setLoading(false);
-      setNotice(cached ? '音频暂无法播放，请再轻点一次重试' : '离线状态下需先在家里播放一次，即可离线随时收听');
+      setNotice(
+        cached
+          ? pick(locale, '音频暂无法播放，请再轻点一次重试', 'Could not play audio—please tap once more', '音頻暫時播唔到，請再輕點試一次')
+          : pick(
+              locale,
+              '离线状态下需先在家里播放一次，即可离线随时收听',
+              'Play once on home Wi-Fi to save this week for offline bedtime listening',
+              '離線狀態下需先喺屋企播一次，之後出街都可以離線聽',
+            ),
+      );
     }
-  }, [audioUrl, cached, playing]);
+  }, [audioUrl, cached, locale, playing]);
 
   const onSeek = (val: number) => {
     const el = audioRef.current;
@@ -184,7 +208,15 @@ export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
   const pct = effectiveDuration > 0 ? Math.min(100, Math.max(0, (currentTime / effectiveDuration) * 100)) : 0;
 
   return (
-    <section className={`card wap wap-card ${playing ? 'is-playing' : ''}`} aria-label={`第 ${week} 周宝宝睡前语音故事`}>
+    <section
+      className={`card wap wap-card ${playing ? 'is-playing' : ''}`}
+      aria-label={pick(
+        locale,
+        `第 ${week} 周宝宝睡前语音故事`,
+        `Week ${week} Bedtime Baby Audio Story`,
+        `第 ${week} 週 BB 睡前語音故事`,
+      )}
+    >
       <audio
         ref={audioRef}
         src={audioUrl}
@@ -218,32 +250,43 @@ export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
         onError={() => {
           setPlaying(false);
           setLoading(false);
-          setNotice('故事音频暂时未能加载，回家连上 Wi-Fi 听一次就会离线保存');
+          setNotice(
+            pick(
+              locale,
+              '故事音频暂时未能加载，回家连上 Wi-Fi 听一次就会离线保存',
+              'Audio temporarily unavailable — play once on home Wi-Fi to cache offline',
+              '故事音頻暫時載入唔到，返屋企連 Wi-Fi 聽一次就會自動離線儲存',
+            ),
+          );
         }}
       />
 
       <div className="wap-head">
         <div className="wap-title">
           <span aria-hidden="true">🎧</span>
-          <span>闭眼听第 {week} 周宝宝故事</span>
+          <span>
+            {pick(locale, '闭眼听宝宝故事', 'Bedtime Baby Story', '合埋眼聽 BB 故事')}
+          </span>
         </div>
-        <div className="wap-week-pill" role="group" aria-label="切换故事孕周">
+        <div className="wap-week-pill" role="group" aria-label={pick(locale, '切换故事孕周', 'Switch story week', '切換故事孕週')}>
           <button
             type="button"
             className="wap-step-btn"
             onClick={() => stepWeek(-1)}
             disabled={week <= 1}
-            aria-label="听上一周宝宝故事"
+            aria-label={pick(locale, '听上一周宝宝故事', 'Previous week story', '聽上一週故事')}
           >
             ‹
           </button>
-          <span className="wap-week-num">第 {week} 周</span>
+          <span className="wap-week-num">
+            {pick(locale, `第 ${week} 周`, `Week ${week}`, `第 ${week} 週`)}
+          </span>
           <button
             type="button"
             className="wap-step-btn"
             onClick={() => stepWeek(1)}
             disabled={week >= 40}
-            aria-label="听下一周宝宝故事"
+            aria-label={pick(locale, '听下一周宝宝故事', 'Next week story', '聽下一週故事')}
           >
             ›
           </button>
@@ -255,7 +298,11 @@ export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
           type="button"
           className="wap-play"
           onClick={() => void togglePlay()}
-          aria-label={playing ? `暂停第 ${week} 周宝宝故事` : `播放第 ${week} 周宝宝故事`}
+          aria-label={
+            playing
+              ? pick(locale, `暂停第 ${week} 周宝宝故事`, `Pause Week ${week} story`, `暫停第 ${week} 週故事`)
+              : pick(locale, `播放第 ${week} 周宝宝故事`, `Play Week ${week} story`, `播放第 ${week} 週故事`)
+          }
           aria-pressed={playing}
         >
           {loading ? (
@@ -282,14 +329,16 @@ export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
             value={effectiveDuration > 0 ? Math.min(currentTime, effectiveDuration) : 0}
             disabled={effectiveDuration <= 0}
             onChange={(e) => onSeek(Number(e.target.value))}
-            aria-label="音频播放进度"
+            aria-label={pick(locale, '音频播放进度', 'Audio playback progress', '音頻播放進度')}
             style={{ ['--wap-pct' as string]: `${pct}%` }}
           />
           <div className="wap-meta">
             <span className="wap-time">
               {fmtTime(currentTime)} / {effectiveDuration > 0 ? fmtTime(effectiveDuration) : '--:--'}
             </span>
-            <span className="wap-sub">{info?.title || `孕 ${week} 周温和睡前陪伴`}</span>
+            <span className="wap-sub">
+              {info?.title || pick(locale, `孕 ${week} 周温和睡前陪伴`, `Week ${week} Bedtime Companion`, `孕 ${week} 週溫柔睡前陪伴`)}
+            </span>
           </div>
         </div>
 
@@ -297,7 +346,11 @@ export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
           type="button"
           className="wap-icon-btn"
           onClick={() => setMuted((m) => !m)}
-          aria-label={muted ? '取消静音' : '静音'}
+          aria-label={
+            muted
+              ? pick(locale, '取消静音', 'Unmute', '取消靜音')
+              : pick(locale, '静音', 'Mute', '靜音')
+          }
           aria-pressed={muted}
         >
           {muted ? (
@@ -317,17 +370,19 @@ export function WeekAudioPlayer({ currentWeek }: { currentWeek: number }) {
 
       {(cached || week !== baseWeek || info?.scriptPreview) && (
         <div className="wap-foot">
-          <span className="wap-preview">{info?.scriptPreview || `第 ${week} / 40 周温柔语音陪伴`}</span>
+          <span className="wap-preview">
+            {info?.scriptPreview || pick(locale, `第 ${week} / 40 周温柔语音陪伴`, `Week ${week} / 40 gentle bedtime narration`, `第 ${week} / 40 週溫柔語音陪伴`)}
+          </span>
           <div className="row" style={{ gap: 6, flexShrink: 0 }}>
-            {cached && <span className="tag sage">已离线</span>}
+            {cached && <span className="tag sage">{pick(locale, '已离线', 'Offline', '已離線')}</span>}
             {week !== baseWeek && (
               <button
                 type="button"
                 className="wap-back-btn"
                 onClick={() => setWeek(baseWeek)}
-                aria-label={`回到当前第 ${baseWeek} 周`}
+                aria-label={pick(locale, `回到当前第 ${baseWeek} 周`, `Return to Week ${baseWeek}`, `返去第 ${baseWeek} 週`)}
               >
-                回第 {baseWeek} 周
+                {pick(locale, `回第 ${baseWeek} 周`, `Week ${baseWeek}`, `返第 ${baseWeek} 週`)}
               </button>
             )}
           </div>

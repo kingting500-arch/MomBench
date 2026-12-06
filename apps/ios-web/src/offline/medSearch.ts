@@ -7,6 +7,7 @@ import type {
   TrafficLightLevel,
 } from '@mombench/shared-contract';
 import { api } from '../api/client';
+import { normalizeCrossLangQuery } from '../i18n';
 import { kvGet, kvSet } from './db';
 
 export interface IndexedMed {
@@ -200,7 +201,7 @@ export function searchMeds({ q, kind = 'all', category, level = 'all', limit = 8
   ms: number;
 } {
   const t0 = performance.now();
-  const rawQ = q.trim().toLowerCase();
+  const rawQ = normalizeCrossLangQuery(q).toLowerCase();
   const compactQ = rawQ.replace(/\s+/g, '');
   // Support slash-combined hot queries like "视黄醇/A醇" cleanly
   const subQueries = rawQ.includes('/')

@@ -1,4 +1,5 @@
 import type { CurrentGestation, GestationWeekGuide, PregnancyProfile, Trimester } from '@mombench/shared-contract';
+import type { Locale } from '../i18n';
 
 const DAY = 86400000;
 
@@ -35,54 +36,66 @@ export interface SizeInfo {
   hue: string;
 }
 
-/** Week → gentle size metaphors (Chinese household foods), used by the hero illustration. */
-const SIZES: Array<[string, string, string, SizeInfo['art'], string]> = [
-  ['小小愿望', '✨', '准备中', 'seed', '#F2B39F'], // 1
-  ['小小愿望', '✨', '准备中', 'seed', '#F2B39F'], // 2
-  ['一粒罂粟籽', '🌱', '约 0.1mm', 'seed', '#E8B79B'], // 3
-  ['一颗小米粒', '🌾', '约 1mm', 'seed', '#EBC08E'], // 4
-  ['小芝麻', '🌰', '约 2mm', 'sesame', '#F2B39F'], // 5
-  ['小扁豆', '🫘', '约 4–6mm', 'bean', '#D9A27F'], // 6
-  ['小蓝莓', '🫐', '约 1cm', 'berry', '#9AA6C9'], // 7
-  ['覆盆子', '🍓', '约 1.6cm', 'berry', '#E58A7B'], // 8
-  ['樱桃', '🍒', '约 2.3cm', 'berry', '#D96C6C'], // 9
-  ['金桔', '🍊', '约 3cm', 'fruit', '#F0A35E'], // 10
-  ['无花果', '🫒', '约 4cm', 'fruit', '#B88AA0'], // 11
-  ['青柠', '🍋', '约 5.4cm', 'fruit', '#A9C77A'], // 12
-  ['豌豆荚', '🫛', '约 7.4cm', 'fruit', '#8DBA7A'], // 13
-  ['柠檬', '🍋', '约 8.7cm', 'fruit', '#F2D16B'], // 14
-  ['苹果', '🍎', '约 10cm', 'fruit', '#E07A6A'], // 15
-  ['牛油果', '🥑', '约 11.6cm', 'fruit', '#8FB073'], // 16
-  ['石榴', '🍑', '约 13cm', 'fruit', '#D9776A'], // 17
-  ['红薯', '🍠', '约 14cm', 'fruit', '#C98466'], // 18
-  ['芒果', '🥭', '约 15cm', 'fruit', '#F2B05E'], // 19
-  ['香蕉', '🍌', '约 25cm（头臀→头脚）', 'fruit', '#F2D16B'], // 20
-  ['胡萝卜', '🥕', '约 27cm', 'fruit', '#F0965E'], // 21
-  ['木瓜', '🍈', '约 28cm', 'fruit', '#F2B05E'], // 22
-  ['大柚子', '🍊', '约 29cm', 'fruit', '#F2C46B'], // 23
-  ['玉米棒', '🌽', '约 30cm', 'fruit', '#F2D16B'], // 24
-  ['花椰菜', '🥦', '约 34cm', 'fruit', '#8DBA7A'], // 25
-  ['生菜', '🥬', '约 35cm', 'fruit', '#9CC48A'], // 26
-  ['大白菜', '🥬', '约 36cm', 'big', '#A7C98F'], // 27
-  ['茄子', '🍆', '约 37cm', 'big', '#9B7FB0'], // 28
-  ['小南瓜', '🎃', '约 38cm', 'big', '#F0A35E'], // 29
-  ['大卷心菜', '🥬', '约 39cm', 'big', '#9CC48A'], // 30
-  ['椰子', '🥥', '约 41cm', 'big', '#B89A7A'], // 31
-  ['哈密瓜', '🍈', '约 42cm', 'big', '#E9C98A'], // 32
-  ['菠萝', '🍍', '约 43cm', 'big', '#F2C46B'], // 33
-  ['小西瓜', '🍉', '约 45cm', 'big', '#8DBA7A'], // 34
-  ['蜜瓜', '🍈', '约 46cm', 'big', '#E9C98A'], // 35
-  ['长木瓜', '🥭', '约 47cm', 'big', '#F2B05E'], // 36
-  ['冬瓜', '🥒', '约 48cm', 'big', '#8DBA7A'], // 37
-  ['南瓜', '🎃', '约 49cm', 'big', '#F0A35E'], // 38
-  ['西瓜', '🍉', '约 50cm', 'big', '#7FAE7A'], // 39
-  ['大西瓜', '🍉', '约 51cm', 'big', '#7FAE7A'], // 40
+/** [zhCN, en, zhHK, emoji, zhLength, enLength, art, hue] */
+const SIZES: Array<[string, string, string, string, string, string, SizeInfo['art'], string]> = [
+  ['小小愿望', 'Little Wish', '小小願望', '✨', '准备中', 'Beginning', 'seed', '#F2B39F'], // 1
+  ['小小愿望', 'Morning Dewdrop', '晶瑩露珠', '✨', '准备中', '~0.1 mm', 'seed', '#F2B39F'], // 2
+  ['一粒罂粟籽', 'Tiny Seed', '一粒罌粟籽', '🌱', '约 0.1mm', '~0.2 mm', 'seed', '#E8B79B'], // 3
+  ['一颗小米粒', 'Poppy Seed', '一粒罌粟籽', '🌾', '约 1mm', '~1 mm', 'seed', '#EBC08E'], // 4
+  ['小芝麻', 'Sesame Seed', '小芝麻', '🌰', '约 2mm', '~2 mm', 'sesame', '#F2B39F'], // 5
+  ['小扁豆', 'Pomegranate Seed', '紅石榴籽', '🫘', '约 4–6mm', '~5 mm', 'bean', '#D9A27F'], // 6
+  ['小蓝莓', 'Blueberry', '小藍莓', '🫐', '约 1cm', '~1.0 cm', 'berry', '#9AA6C9'], // 7
+  ['覆盆子', 'Raspberry', '覆盆子', '🍓', '约 1.6cm', '~1.6 cm', 'berry', '#E58A7B'], // 8
+  ['红樱桃', 'Red Cherry', '紅車厘子', '🍒', '约 2.3cm', '~2.3 cm', 'berry', '#D96C6C'], // 9
+  ['小金桔', 'Sweet Kumquat', '小柑桔', '🍊', '约 3cm', '~3.1 cm', 'fruit', '#F0A35E'], // 10
+  ['无花果', 'Ripe Fig', '無花果', '🫒', '约 4cm', '~4.1 cm', 'fruit', '#B88AA0'], // 11
+  ['青柠', 'Fresh Lime', '青檸', '🍋', '约 5.4cm', '~5.4 cm', 'fruit', '#A9C77A'], // 12
+  ['蜜桃', 'Baby Peach', '小蜜桃', '🍑', '约 7.4cm', '~7.4 cm', 'fruit', '#8DBA7A'], // 13
+  ['黄柠檬', 'Sunlit Lemon', '黃檸檬', '🍋', '约 8.7cm', '~8.7 cm', 'fruit', '#F2D16B'], // 14
+  ['红苹果', 'Crisp Apple', '脆甜蘋果', '🍎', '约 10cm', '~10 cm', 'fruit', '#E07A6A'], // 15
+  ['牛油果', 'Avocado', '牛油果', '🥑', '约 11.6cm', '~11.6 cm', 'fruit', '#8FB073'], // 16
+  ['秋月梨', 'Sweet Pear', '秋月梨', '🍐', '约 13cm', '~13 cm', 'fruit', '#D9776A'], // 17
+  ['甜彩椒', 'Bell Pepper', '甜彩椒', '🫑', '约 14cm', '~14 cm', 'fruit', '#C98466'], // 18
+  ['大芒果', 'Golden Mango', '大芒果', '🥭', '约 15cm', '~15.3 cm', 'fruit', '#F2B05E'], // 19
+  ['香甜香蕉', 'Sweet Banana', '香甜香蕉', '🍌', '约 25cm', '~25 cm', 'fruit', '#F2D16B'], // 20
+  ['胡萝卜', 'Crisp Carrot', '紅蘿蔔', '🥕', '约 27cm', '~26.7 cm', 'fruit', '#F0965E'], // 21
+  ['小木瓜', 'Ripe Papaya', '小木瓜', '🍈', '约 28cm', '~27.8 cm', 'fruit', '#F2B05E'], // 22
+  ['红心西柚', 'Ruby Grapefruit', '紅心西柚', '🍊', '约 29cm', '~29 cm', 'fruit', '#F2C46B'], // 23
+  ['甜玉米棒', 'Sweet Corn', '金黃甜粟米', '🌽', '约 30cm', '~30 cm', 'fruit', '#F2D16B'], // 24
+  ['花椰菜', 'Cauliflower', '椰菜花', '🥦', '约 34cm', '~34.6 cm', 'fruit', '#8DBA7A'], // 25
+  ['生菜球', 'Crisp Lettuce', '西生菜', '🥬', '约 35cm', '~35.6 cm', 'fruit', '#9CC48A'], // 26
+  ['紫甘蓝', 'Red Cabbage', '紫椰菜', '🥬', '约 36cm', '~36.6 cm', 'big', '#A7C98F'], // 27
+  ['大茄子', 'Eggplant', '大茄子', '🍆', '约 37cm', '~37.6 cm', 'big', '#9B7FB0'], // 28
+  ['奶油南瓜', 'Honey Pumpkin', '奶油小南瓜', '🎃', '约 38cm', '~38.6 cm', 'big', '#F0A35E'], // 29
+  ['大圆包菜', 'Garden Cabbage', '大圓椰菜', '🥬', '约 39cm', '~40 cm', 'big', '#9CC48A'], // 30
+  ['大青椰', 'Young Coconut', '大青椰', '🥥', '约 41cm', '~41 cm', 'big', '#B89A7A'], // 31
+  ['哈密瓜', 'Cantaloupe', '哈密瓜', '🍈', '约 42cm', '~42.4 cm', 'big', '#E9C98A'], // 32
+  ['金黄菠萝', 'Golden Pineapple', '金黃菠蘿', '🍍', '约 43cm', '~43.7 cm', 'big', '#F2C46B'], // 33
+  ['网纹甜瓜', 'Honeydew Melon', '網紋甜瓜', '🍈', '约 45cm', '~45 cm', 'big', '#8DBA7A'], // 34
+  ['蜜露瓜', 'Dewy Melon', '蜜露甜瓜', '🍈', '约 46cm', '~46 cm', 'big', '#E9C98A'], // 35
+  ['大木瓜', 'Large Papaya', '清爽大木瓜', '🥭', '约 47cm', '~47.4 cm', 'big', '#F2B05E'], // 36
+  ['小冬瓜', 'Winter Melon', '清香小冬瓜', '🥒', '约 48cm', '~48.6 cm', 'big', '#8DBA7A'], // 37
+  ['圆润冬瓜', 'Plump Squash', '圓潤小冬瓜', '🎃', '约 49cm', '~49.8 cm', 'big', '#F0A35E'], // 38
+  ['小西瓜', 'Baby Watermelon', '飽滿小西瓜', '🍉', '约 50cm', '~50.7 cm', 'big', '#7FAE7A'], // 39
+  ['大西瓜', 'Sweet Watermelon', '甜蜜大西瓜', '🍉', '约 51cm', '~51.2 cm', 'big', '#7FAE7A'], // 40
 ];
 
-export function sizeForWeek(week: number): SizeInfo {
+export function sizeForWeek(week: number, locale: Locale = 'zh-CN'): SizeInfo {
   const w = Math.min(40, Math.max(1, week || 1));
   const s = SIZES[w - 1]!;
-  return { week: w, name: s[0], emoji: s[1], lengthLabel: s[2], art: s[3], hue: s[4] };
+  const name = locale === 'en' ? s[1] : locale === 'zh-HK' ? s[2] : s[0];
+  const lengthLabel =
+    locale === 'en' ? s[5] : locale === 'zh-HK' ? s[4].replace('约', '約').replace('准备中', '準備中') : s[4];
+  return { week: w, name, emoji: s[3], lengthLabel, art: s[6], hue: s[7] };
+}
+
+export function formatBabyLength(locale: Locale, mm: number | undefined, fallbackLabel: string): string {
+  if (!mm || mm <= 0) return fallbackLabel;
+  if (locale === 'en') {
+    return mm >= 10 ? `~${(mm / 10).toFixed(1)} cm` : `~${mm} mm`;
+  }
+  const approx = locale === 'zh-HK' ? '約' : '约';
+  return mm >= 10 ? `${approx} ${(mm / 10).toFixed(1)}cm` : `${approx} ${mm}mm`;
 }
 
 /** Minimal offline week guide so the home screen is never empty (server guide wins when present). */
@@ -136,12 +149,33 @@ export function computeGestation(profile: Pick<PregnancyProfile, 'eddDate' | 'lm
   };
 }
 
-export function trimesterLabel(t: Trimester) {
+export function trimesterLabel(t: Trimester, locale: Locale = 'zh-CN') {
+  if (locale === 'en') return t === 1 ? '1st Trimester' : t === 2 ? '2nd Trimester' : '3rd Trimester';
   return t === 1 ? '孕早期' : t === 2 ? '孕中期' : '孕晚期';
 }
 
-export function greeting(name = '老婆'): string {
+export function greeting(name = '老婆', locale: Locale = 'zh-CN'): string {
   const h = new Date().getHours();
+  if (locale === 'en') {
+    const who = !name || name === '老婆' ? 'Mama' : name;
+    if (h < 5) return `Late night, ${who} — take it gently`;
+    if (h < 9) return `Good morning, ${who} ☀️`;
+    if (h < 12) return `Bright morning, ${who}`;
+    if (h < 14) return `Good noon, ${who} — rest a little`;
+    if (h < 18) return `Good afternoon, ${who}`;
+    if (h < 21.5) return `Good evening, ${who} 🌙`;
+    return `Time to wind down, ${who} 🌙`;
+  }
+  if (locale === 'zh-HK') {
+    const who = name || '老婆';
+    if (h < 5) return `夜深喇，${who}，慢慢嚟`;
+    if (h < 9) return `早晨，${who} ☀️`;
+    if (h < 12) return `上晝好，${who}`;
+    if (h < 14) return `午安，${who}，記得唞一唞`;
+    if (h < 18) return `下晝好，${who}`;
+    if (h < 21.5) return `晚安，${who} 🌙`;
+    return `夠鐘休息喇，${who} 🌙`;
+  }
   if (h < 5) return `夜深了，${name}，慢慢来`;
   if (h < 9) return `早安，${name} ☀️`;
   if (h < 12) return `上午好，${name}`;

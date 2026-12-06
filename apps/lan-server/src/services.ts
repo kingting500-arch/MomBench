@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type {
   AnalyzeLabReportRequest,
+  AppLocale,
   ClipKnowledgeRequest,
   CompanionChatRequest,
   CompanionChatResponse,
@@ -67,7 +68,17 @@ function maxTrafficLevel(a: TrafficLightLevel, b: TrafficLightLevel): TrafficLig
 }
 
 const MEDICAL_GRAY_ZONE_REGEX =
-  /(分泌物|褐色|出血|见红|腹痛|肚子痛|隐痛|发紧|宫缩|腰酸剧烈|(?<![a-zA-Z])HCG(?![a-zA-Z])|翻倍|孕酮|地屈孕酮|黄体酮|保胎|胎心|胎芽|卵黄囊|孕囊|宫外孕|生化|胎停|(?<![a-zA-Z])NT(?![a-zA-Z])|唐筛|无创|羊穿|糖耐|(?<![a-zA-Z])OGTT(?![a-zA-Z])|血糖|血压|甲功|(?<![a-zA-Z])TSH(?![a-zA-Z])|贫血|血红蛋白|铁蛋白|D-?二聚体|吃药|漏吃|忘了吃|药|抗生素|头孢|阿莫西林|布洛芬|对乙酰氨基酚|泰诺|感冒|发烧|退烧|止痛|腹泻|拉肚子|便秘药|乳果糖|蒙脱石散|氯雷他定|西替利嗪|奥司他韦|奥美拉唑|法莫替丁|阴道炎|霉菌|中药|药膳|偏方|艾灸|X光|(?<![a-zA-Z])CT(?![a-zA-Z])|核磁|A醇|视黄醇|维A酸|维甲酸|异维A酸|阿达帕林|水杨酸|过氧化苯甲酰|壬二酸|氢醌|熊果苷|烟酰胺|果酸|染发|烫发|美甲|精油|(?<![a-zA-Z])(ibuprofen|acetaminophen|paracetamol|retinol|tretinoin|adapalene|isotretinoin|salicylic|amoxicillin|niacinamide)(?![a-zA-Z]))/i;
+  /(分泌物|褐色|出血|见红|見紅|流血|腹痛|肚子痛|肚痛|隐痛|发紧|宫缩|宮縮|穿水|胎動|作小產|腰酸剧烈|(?<![a-zA-Z])HCG(?![a-zA-Z])|翻倍|孕酮|地屈孕酮|黄体酮|保胎|胎心|胎芽|卵黄囊|孕囊|宫外孕|生化|胎停|(?<![a-zA-Z])NT(?![a-zA-Z])|唐筛|无创|羊穿|糖耐|(?<![a-zA-Z])OGTT(?![a-zA-Z])|血糖|血压|血壓|甲功|(?<![a-zA-Z])TSH(?![a-zA-Z])|贫血|血红蛋白|铁蛋白|D-?二聚体|吃药|食藥|漏吃|忘了吃|药|藥|抗生素|头孢|阿莫西林|布洛芬|对乙酰氨基酚|泰诺|感冒|发烧|發燒|退烧|止痛|腹泻|拉肚子|肚屙|便秘药|乳果糖|蒙脱石散|氯雷他定|西替利嗪|奥司他韦|奥美拉唑|法莫替丁|阴道炎|霉菌|中药|药膳|偏方|艾灸|X光|(?<![a-zA-Z])CT(?![a-zA-Z])|核磁|A醇|视黄醇|维A酸|维甲酸|异维A酸|阿达帕林|水杨酸|过氧化苯甲酰|壬二酸|氢醌|熊果苷|烟酰胺|果酸|染发|烫发|美甲|精油|(?<![a-zA-Z])(bleeding|spotting|cramp|cramping|contraction|contractions|fever|water\s*broke|miscarriage|ectopic|preeclampsia|medicine|medication|antibiotic|ibuprofen|acetaminophen|paracetamol|tylenol|retinol|tretinoin|adapalene|isotretinoin|salicylic|amoxicillin|niacinamide)(?![a-zA-Z]))/i;
+
+function localePromptDirective(locale?: AppLocale): string {
+  if (locale === 'en') {
+    return '\n\n[LANGUAGE REQUIREMENT]: Reply entirely in warm, calm, clear, natural English (like an experienced English-speaking midwife). Keep medical & ACOG/NHS/FDA references accurate.';
+  }
+  if (locale === 'zh-HK') {
+    return '\n\n【語言要求】：請全程使用自然親切嘅香港/廣東話口語（繁體中文粵語白話，例如「準媽媽」、「BB」、「唔使太擔心」、「食得落」）回覆，語氣似一位溫柔資深嘅助產士姐姐，醫學名稱保持專業準確。';
+  }
+  return '';
+}
 
 /**
  * Medical Gray-Zone Classifier (< 1ms).
@@ -621,8 +632,13 @@ export class MomBenchDomainService {
     let localRadar = deterministicIngredientRadar(combinedText, this.store);
     const labelPhoto = Boolean(req.imageBase64 && req.scanType === 'package_label');
 
-    // Fast path if purely a single known food query without image and exact dictionary hit exists
-    if (!req.imageBase64 && req.textQuery && req.textQuery.trim().length <= 8) {
+    // Fast path if purely a single known food query without image and exact dictionary hit exists (zh-CN)
+    if (
+      (!req.locale || req.locale === 'zh-CN') &&
+      !req.imageBase64 &&
+      req.textQuery &&
+      req.textQuery.trim().length <= 8
+    ) {
       const exactFood = this.store
         .searchFoods({ q: req.textQuery.trim(), limit: 1 })
         .find((f) => f.canonicalName === req.textQuery!.trim());
@@ -673,7 +689,7 @@ ${req.scanType === 'dish_photo' ? '4. 若为菜肴餐盘照片（无印刷文字
   "aiAdviceMd": "温和精炼的 2 条 Markdown 营养师要点（总字数控制在 90 字以内，直奔重点不啰嗦）",
   "takeoutNoteSuggestion": "若是外卖/餐厅/餐盘场景，生成一句30字内孕妇餐备注；若是包装零食必须为 null",
   "recommendedDishes": ["若是菜单，推荐2道适合孕妇的搭配；否则空数组 []"]
-}`;
+}${localePromptDirective(req.locale)}`;
 
     interface ModelScanJson {
       labelIngredients?: string[];
@@ -1127,7 +1143,7 @@ ${contextBlock}${hardBanLine}
       "husbandPrepTip": "20字内准爸爸贴心细节"
     }
   ]
-}`;
+}${localePromptDirective(req.locale)}`;
 
     const safeDefaultPantry = ['番茄', '鲜牛里脊', '猪瘦肉', '嫩丝瓜', '西蓝花', '铁棍山药', '小米', '菠菜']
       .filter((item) => !forbiddenTokens.some((t) => item.includes(t)))
@@ -1584,7 +1600,7 @@ ${contextBlock}${unifiedFoodBlock}${unifiedMed.block}
         ? '\n3. 本条咨询涉及孕期症状/用药/护肤活性成分/检验细节：请给出严谨循证的妇产科科普梳理（严格遵循上方安全红绿灯与 T1/T2/T3 三孕期差异及 FDA 说明书证据），并温和提醒具体用药与诊断遵建档医院主诊医生医嘱。'
         : ''
     }
-4. 篇幅适中易读（手机单屏舒适阅读，约 140–280 字），善用柔和分段。`;
+4. 篇幅适中易读（手机单屏舒适阅读，约 140–280 字），善用柔和分段。${localePromptDirective(req.locale)}`;
 
     return {
       topicId,
@@ -1599,9 +1615,35 @@ ${contextBlock}${unifiedFoodBlock}${unifiedMed.block}
     };
   }
 
-  private buildCompanionFallbackReply(weeks: number, medMatches: MedSkincareItem[] = []): string {
+  private buildCompanionFallbackReply(
+    weeks: number,
+    medMatches: MedSkincareItem[] = [],
+    locale?: AppLocale
+  ): string {
     if (medMatches.length > 0) {
       const m = medMatches[0]!;
+      if (locale === 'en') {
+        return [
+          `Regarding **${m.englishGenericName || m.canonicalName}** (${m.canonicalName}): ${m.pregnancyLevel.toUpperCase()}.`,
+          `- **Summary**: ${m.oneLineVerdict}`,
+          `- **By Trimester**: T1=${m.t1Level} | T2=${m.t2Level} | T3=${m.t3Level} (Current: Week ${weeks})`,
+          `- **Evidence**: ${m.fdaEvidenceMd}`,
+          m.requiresDoctorConsult
+            ? '🩺 *Gentle reminder: Please confirm dosing and suitability with your OB/GYN before taking any medication.*'
+            : '🌿 *Gentle reminder: Patch-test gently or check with your clinician if your skin is sensitive.*',
+        ].join('\n');
+      }
+      if (locale === 'zh-HK') {
+        return [
+          `關於 **${m.canonicalName}${m.englishGenericName ? `（${m.englishGenericName}）` : ''}**：${formatTrafficBadge(m.pregnancyLevel)}。`,
+          `- **重點結論**：${m.oneLineVerdict}`,
+          `- **三孕期分級**：孕早期 T1=${m.t1Level} ｜ 孕中期 T2=${m.t2Level} ｜ 孕晚期 T3=${m.t3Level}（而家孕 ${weeks} 週）`,
+          `- **安全用法與差異**：${m.trimesterDiffMd} ${m.safeUsageMd}`,
+          m.requiresDoctorConsult
+            ? '🩺 *溫馨提示：涉及孕期食藥，記得先問清楚產科醫生確認劑量同適應症呀。*'
+            : '🌿 *溫馨提示：如果皮膚容易敏感，建議先細範圍試用或問下醫生。*',
+        ].join('\n');
+      }
       return [
         `关于 **${m.canonicalName}${m.englishGenericName ? `（${m.englishGenericName}）` : ''}**：${formatTrafficBadge(m.pregnancyLevel)}。`,
         `- **核心结论**：${m.oneLineVerdict}`,
@@ -1617,6 +1659,12 @@ ${contextBlock}${unifiedFoodBlock}${unifiedMed.block}
       .listDirectives(true)
       .map((d) => d.title)
       .join('、');
+    if (locale === 'en') {
+      return `Sending you a warm hug at **Week ${weeks}** 🤍 Your body is adapting steadily to pregnancy hormones. Take a few slow sips of warm water and rest gently—if any symptom lingers, jot it down for your next OB checkup.`;
+    }
+    if (locale === 'zh-HK') {
+      return `攬攬你呀～而家 **孕 ${weeks} 週**，身體正溫柔適應緊荷爾蒙變化。我記住晒你嘅專屬醫囑同忌口（${activeDirs || '準時食葉酸、避開生冷半熟食物'}）。先飲啖暖水坐低唞陣，如果持續唔舒服，我哋一齊記低等下次產檢問醫生。`;
+    }
     return `抱抱你～在当前 **孕 ${weeks} 周** 阶段，身体正在温柔适应激素变化。我已经记着你的专属医嘱与禁忌（${activeDirs || '按时补充叶酸、禁生冷半熟食'}）。建议先喝几口温水靠坐放松，如果身体有任何持续不适，我们可以一起记入《下次当面问医生问题清单》哦。`;
   }
 
@@ -1658,7 +1706,11 @@ ${contextBlock}${unifiedFoodBlock}${unifiedMed.block}
         latencyMs: out.latencyMs,
       };
     } catch {
-      const fallbackReply = this.buildCompanionFallbackReply(session.weeks, session.medMatches);
+      const fallbackReply = this.buildCompanionFallbackReply(
+        session.weeks,
+        session.medMatches,
+        req.locale
+      );
       this.store.saveCompanionMessage(session.topicId, 'assistant', fallbackReply);
       return {
         topicId: session.topicId,
@@ -1744,7 +1796,8 @@ ${contextBlock}${unifiedFoodBlock}${unifiedMed.block}
       }
 
       const finalReply =
-        accumulated.trim() || this.buildCompanionFallbackReply(session.weeks, session.medMatches);
+        accumulated.trim() ||
+        this.buildCompanionFallbackReply(session.weeks, session.medMatches, req.locale);
       this.store.saveCompanionMessage(session.topicId, 'assistant', finalReply);
       yield {
         event: 'done',
@@ -1758,7 +1811,8 @@ ${contextBlock}${unifiedFoodBlock}${unifiedMed.block}
       };
     } catch {
       const fallbackReply =
-        accumulated.trim() || this.buildCompanionFallbackReply(session.weeks, session.medMatches);
+        accumulated.trim() ||
+        this.buildCompanionFallbackReply(session.weeks, session.medMatches, req.locale);
       if (!accumulated.trim()) {
         yield {
           event: 'delta',
@@ -2106,6 +2160,7 @@ ${contextBlock}
     const chat = await this.chatWithCompanion({
       topicId: 'inbox-quick',
       message: text || '今天孕早期日常问候',
+      locale: req.locale,
     });
     return {
       routedTo: 'companion_reply',

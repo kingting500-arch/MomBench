@@ -4,6 +4,7 @@ import { useApp } from '../state/store';
 import { api } from '../api/client';
 import { kvGet, kvSet } from '../offline/db';
 import { daysBetween, todayISO, trimesterLabel } from '../lib/gestation';
+import { fmtGestBadge, pick } from '../i18n';
 import { fmtDate } from '../lib/ux';
 import { CardHead, Sheet } from '../design-system/components';
 import { IconCalendar, IconFoot, IconShield, IconStetho, IconTimer } from '../design-system/icons';
@@ -24,7 +25,7 @@ function asVitals(res: unknown): MaternalVital[] {
 }
 
 export default function HealthPage() {
-  const { gestation, boot, lastEvent } = useApp();
+  const { gestation, boot, lastEvent, locale } = useApp();
   const [vitals, setVitals] = useState<MaternalVital[]>([]);
   const [tool, setTool] = useState<'kick' | 'contraction' | null>(null);
 
@@ -74,11 +75,18 @@ export default function HealthPage() {
       <section className="card h-hero">
         <div className="h-hero-top">
           <div>
-            <div className="eyebrow">产检与健康 · {trimesterLabel(gestation.trimester)}</div>
-            <h1 className="h-hero-title">
-              孕 {w} 周 + {gestation.days} 天
-            </h1>
-            <p className="small muted">距预产期还有 {Math.max(0, gestation.daysUntilEdd)} 天 · 一步一步来，我们都在</p>
+            <div className="eyebrow">
+              {pick(locale, '产检与健康', 'Checkups & Health', '產檢與健康')} · {trimesterLabel(gestation.trimester, locale)}
+            </div>
+            <h1 className="h-hero-title">{fmtGestBadge(locale, w, gestation.days)}</h1>
+            <p className="small muted">
+              {pick(
+                locale,
+                `距预产期还有 ${Math.max(0, gestation.daysUntilEdd)} 天 · 一步一步来，我们都在`,
+                `${Math.max(0, gestation.daysUntilEdd)} days until due date · One calm step at a time`,
+                `距預產期仲有 ${Math.max(0, gestation.daysUntilEdd)} 日 · 一步一步嚟，我哋陪住你`,
+              )}
+            </p>
           </div>
           <div className="h-hero-ring" aria-hidden="true">
             <svg viewBox="0 0 64 64">
@@ -137,12 +145,20 @@ export default function HealthPage() {
           {contractionCard}
 
           <section className="card" aria-labelledby="h-tl">
-            <CardHead icon={<IconStetho />} title={<span id="h-tl">40 周产检时间轴</span>} sub="轻点节点：检前准备 · 预约日期 · 医生纪要" />
+            <CardHead
+              icon={<IconStetho />}
+              title={<span id="h-tl">{pick(locale, '40 周产检时间轴', '40-Week Prenatal Timeline', '40 週產檢時間軸')}</span>}
+              sub={pick(locale, '轻点节点：检前准备 · 预约日期 · 医生纪要', 'Tap any milestone for prep checklist, booking & OB notes', '輕點節點：檢前準備 · 預約日期 · 醫生紀要')}
+            />
             <PrenatalTimeline />
           </section>
 
           <section className="card" aria-labelledby="h-lab">
-            <CardHead icon="🧪" title={<span id="h-lab">化验单 / B 超 · 孕周专属解读</span>} sub="拍一下，听得懂，不吓人" />
+            <CardHead
+              icon="🧪"
+              title={<span id="h-lab">{pick(locale, '化验单 / B 超 · 孕周专属解读', 'Lab & Ultrasound · Week-Specific Reader', '化驗單 / 超聲波 · 孕週專屬解讀')}</span>}
+              sub={pick(locale, '拍一下，听得懂，不吓人', 'Snap a photo for clear, calm explanations', '影一影，睇得明，唔嚇人')}
+            />
             <LabReports />
           </section>
         </div>
@@ -151,19 +167,27 @@ export default function HealthPage() {
           <section className="card h-dir-card" aria-labelledby="h-dir">
             <CardHead
               icon={<IconShield />}
-              title={<span id="h-dir">个体医嘱与过敏禁忌基线卡</span>}
-              sub="每次 AI 建议都会 100% 遵守这里的内容"
+              title={<span id="h-dir">{pick(locale, '个体医嘱与过敏禁忌基线卡', 'Personal OB Directives & Allergies', '個人醫囑與過敏禁忌清單')}</span>}
+              sub={pick(locale, '每次 AI 建议都会 100% 遵守这里的内容', 'Every AI response strictly honors these notes', '每次 AI 建議都會 100% 遵守呢度嘅內容')}
             />
             <DirectivesCard />
           </section>
 
           <section className="card" aria-labelledby="h-vt">
-            <CardHead icon="🩺" title={<span id="h-vt">血压 · 血糖 · 体重</span>} sub="血压 ≥140/90 会立即给出清晰的复测与就医指引" />
+            <CardHead
+              icon="🩺"
+              title={<span id="h-vt">{pick(locale, '血压 · 血糖 · 体重', 'Blood Pressure · Glucose · Weight', '血壓 · 血糖 · 體重')}</span>}
+              sub={pick(locale, '血压 ≥140/90 会立即给出清晰的复测与就医指引', 'BP ≥140/90 immediately prompts clear recheck & OB guidance', '血壓 ≥140/90 會即時俾出清晰覆測同就醫指引')}
+            />
             <VitalsTracker vitals={vitals} onSaved={loadVitals} />
           </section>
 
           <section className="card" aria-labelledby="h-wb">
-            <CardHead icon="🌾" title={<span id="h-wb">温和增重区间</span>} sub="WS/T 801-2022 · 只做参考，不打分" />
+            <CardHead
+              icon="🌾"
+              title={<span id="h-wb">{pick(locale, '温和增重区间', 'Gentle Weight Band', '溫和增重區間')}</span>}
+              sub={pick(locale, 'WS/T 801-2022 · 只做参考，不打分', 'Reference band only — never judgmental', 'WS/T 801-2022 · 僅供參考，唔打分')}
+            />
             <WeightBandChart vitals={vitals} />
           </section>
 

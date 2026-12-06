@@ -253,7 +253,7 @@ export async function buildFastifyApp(
     return {
       ok: true,
       service: 'mombench-lan-server',
-      version: '1.4.0',
+      version: '2.1.0',
       serverTime: new Date().toISOString(),
       seq: ctx.store.getCurrentSeq(),
       lanIp: ctx.cert.lanIp,
@@ -415,10 +415,20 @@ export async function buildFastifyApp(
     };
   });
 
-  app.get('/api/audio/weeks/manifest', async (_req, reply) => {
-    const manifestPath = path.join(ctx.audioWeeksDir, 'manifest.json');
+  const AUDIO_LANG_SUBDIRS: Record<string, string> = {
+    en: 'en',
+    'zh-HK': 'zh-HK',
+  };
+
+  app.get('/api/audio/weeks/manifest', async (req, reply) => {
+    const query = (req.query || {}) as { lang?: string };
+    const langKey = typeof query.lang === 'string' && query.lang in AUDIO_LANG_SUBDIRS ? query.lang : 'zh-CN';
+    const subdir = AUDIO_LANG_SUBDIRS[langKey];
+    const localizedPath = subdir ? path.join(ctx.audioWeeksDir, subdir, 'manifest.json') : null;
+    const defaultPath = path.join(ctx.audioWeeksDir, 'manifest.json');
+    const manifestPath = localizedPath && existsSync(localizedPath) ? localizedPath : defaultPath;
     if (!existsSync(manifestPath)) {
-      return reply.header('Cache-Control', 'no-cache').send({ total: 0, items: [] });
+      return reply.header('Cache-Control', 'no-cache').send({ lang: langKey, total: 0, items: [] });
     }
     try {
       const parsed = JSON.parse(readFileSync(manifestPath, 'utf8')) as unknown;
@@ -429,7 +439,7 @@ export async function buildFastifyApp(
           : [];
       return reply
         .header('Cache-Control', 'public, max-age=3600')
-        .send({ total: items.length, items });
+        .send({ lang: manifestPath === localizedPath ? langKey : 'zh-CN', total: items.length, items });
     } catch {
       return reply.code(500).send({ error: 'Audio manifest unreadable' });
     }
@@ -437,105 +447,127 @@ export async function buildFastifyApp(
 
   const WEEK_AUDIO_FILENAME_RE = /^week-(0[1-9]|[1-3]\d|40)\.mp3$/;
 
-  app.route({
-    method: ['GET', 'HEAD'],
-    url: '/audio/weeks/:filename',
-    handler: async (req, reply) => {
-      const rawUrl = req.url || '';
-      if (rawUrl.includes('..') || /%2e/i.test(rawUrl) || /%2f/i.test(rawUrl) || /%5c/i.test(rawUrl)) {
-        return reply.code(400).send({ error: 'Invalid audio path' });
-      }
-      const { filename } = req.params as { filename: string };
-      if (!filename || !WEEK_AUDIO_FILENAME_RE.test(filename)) {
-        return reply.code(400).send({ error: 'Invalid audio filename' });
-      }
-      const resolvedDir = path.resolve(ctx.audioWeeksDir);
-      const filePath = path.resolve(resolvedDir, filename);
-      if (!filePath.startsWith(resolvedDir + path.sep)) {
-        return reply.code(400).send({ error: 'Invalid audio path' });
-      }
-      if (!existsSync(filePath)) {
-        return reply.code(404).send({ error: 'Audio file not found' });
-      }
+  const serveWeekAudioFile = async (
+    req: Parameters<Parameters<typeof app.route>[0]['handler']>[0],
+    reply: Parameters<Parameters<typeof app.route>[0]['handler']>[1],
+    subdir: string | null,
+    filename: string
+  ) => {
+    const rawUrl = req.url || '';
+    if (rawUrl.includes('..') || /%2e/i.test(rawUrl) || /%2f/i.test(rawUrl) || /%5c/i.test(rawUrl)) {
+      return reply.code(400).send({ error: 'Invalid audio path' });
+    }
+    if (!filename || !WEEK_AUDIO_FILENAME_RE.test(filename)) {
+      return reply.code(400).send({ error: 'Invalid audio filename' });
+    }
+    const baseDir = subdir ? path.resolve(ctx.audioWeeksDir, subdir) : path.resolve(ctx.audioWeeksDir);
+    const filePath = path.resolve(baseDir, filename);
+    if (!filePath.startsWith(baseDir + path.sep)) {
+      return reply.code(400).send({ error: 'Invalid audio path' });
+    }
+    if (!existsSync(filePath)) {
+      return reply.code(404).send({ error: 'Audio file not found' });
+    }
 
-      const stat = statSync(filePath);
-      const fileSize = stat.size;
-      const rangeHeader = req.headers.range;
-      const etag = `"${stat.size}-${Math.trunc(stat.mtimeMs)}"`;
+    const stat = statSync(filePath);
+    const fileSize = stat.size;
+    const rangeHeader = req.headers.range;
+    const etag = `"${stat.size}-${Math.trunc(stat.mtimeMs)}"`;
 
-      if (req.method === 'HEAD') {
-        return reply
-          .header('Content-Type', 'audio/mpeg')
-          .header('Accept-Ranges', 'bytes')
-          .header('Cache-Control', 'public, max-age=31536000, immutable')
-          .header('ETag', etag)
-          .header('Content-Length', String(fileSize))
-          .code(200)
-          .send();
-      }
-
-      if (rangeHeader) {
-        const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
-        if (!match || (!match[1] && !match[2])) {
-          return reply
-            .code(416)
-            .header('Accept-Ranges', 'bytes')
-            .header('Content-Range', `bytes */${fileSize}`)
-            .send({ error: 'Invalid Range header' });
-        }
-
-        let start: number;
-        let end: number;
-        if (match[1] === '') {
-          const suffixLen = Number(match[2]);
-          if (!Number.isFinite(suffixLen) || suffixLen <= 0) {
-            return reply
-              .code(416)
-              .header('Accept-Ranges', 'bytes')
-              .header('Content-Range', `bytes */${fileSize}`)
-              .send({ error: 'Invalid suffix Range' });
-          }
-          start = Math.max(0, fileSize - suffixLen);
-          end = fileSize - 1;
-        } else {
-          start = Number(match[1]);
-          end = match[2] === '' ? fileSize - 1 : Math.min(fileSize - 1, Number(match[2]));
-        }
-
-        if (
-          !Number.isFinite(start) ||
-          !Number.isFinite(end) ||
-          start < 0 ||
-          start >= fileSize ||
-          end < start
-        ) {
-          return reply
-            .code(416)
-            .header('Accept-Ranges', 'bytes')
-            .header('Content-Range', `bytes */${fileSize}`)
-            .send({ error: 'Range Not Satisfiable' });
-        }
-
-        const chunkSize = end - start + 1;
-        return reply
-          .code(206)
-          .header('Content-Type', 'audio/mpeg')
-          .header('Accept-Ranges', 'bytes')
-          .header('Cache-Control', 'public, max-age=31536000, immutable')
-          .header('ETag', etag)
-          .header('Content-Range', `bytes ${start}-${end}/${fileSize}`)
-          .header('Content-Length', String(chunkSize))
-          .send(createReadStream(filePath, { start, end }));
-      }
-
+    if (req.method === 'HEAD') {
       return reply
-        .code(200)
         .header('Content-Type', 'audio/mpeg')
         .header('Accept-Ranges', 'bytes')
         .header('Cache-Control', 'public, max-age=31536000, immutable')
         .header('ETag', etag)
         .header('Content-Length', String(fileSize))
-        .send(createReadStream(filePath));
+        .code(200)
+        .send();
+    }
+
+    if (rangeHeader) {
+      const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+      if (!match || (!match[1] && !match[2])) {
+        return reply
+          .code(416)
+          .header('Accept-Ranges', 'bytes')
+          .header('Content-Range', `bytes */${fileSize}`)
+          .send({ error: 'Invalid Range header' });
+      }
+
+      let start: number;
+      let end: number;
+      if (match[1] === '') {
+        const suffixLen = Number(match[2]);
+        if (!Number.isFinite(suffixLen) || suffixLen <= 0) {
+          return reply
+            .code(416)
+            .header('Accept-Ranges', 'bytes')
+            .header('Content-Range', `bytes */${fileSize}`)
+            .send({ error: 'Invalid suffix Range' });
+        }
+        start = Math.max(0, fileSize - suffixLen);
+        end = fileSize - 1;
+      } else {
+        start = Number(match[1]);
+        end = match[2] === '' ? fileSize - 1 : Math.min(fileSize - 1, Number(match[2]));
+      }
+
+      if (
+        !Number.isFinite(start) ||
+        !Number.isFinite(end) ||
+        start < 0 ||
+        start >= fileSize ||
+        end < start
+      ) {
+        return reply
+          .code(416)
+          .header('Accept-Ranges', 'bytes')
+          .header('Content-Range', `bytes */${fileSize}`)
+          .send({ error: 'Range Not Satisfiable' });
+      }
+
+      const chunkSize = end - start + 1;
+      return reply
+        .code(206)
+        .header('Content-Type', 'audio/mpeg')
+        .header('Accept-Ranges', 'bytes')
+        .header('Cache-Control', 'public, max-age=31536000, immutable')
+        .header('ETag', etag)
+        .header('Content-Range', `bytes ${start}-${end}/${fileSize}`)
+        .header('Content-Length', String(chunkSize))
+        .send(createReadStream(filePath, { start, end }));
+    }
+
+    return reply
+      .code(200)
+      .header('Content-Type', 'audio/mpeg')
+      .header('Accept-Ranges', 'bytes')
+      .header('Cache-Control', 'public, max-age=31536000, immutable')
+      .header('ETag', etag)
+      .header('Content-Length', String(fileSize))
+      .send(createReadStream(filePath));
+  };
+
+  app.route({
+    method: ['GET', 'HEAD'],
+    url: '/audio/weeks/:filename',
+    handler: async (req, reply) => {
+      const { filename } = req.params as { filename: string };
+      return serveWeekAudioFile(req, reply, null, filename);
+    },
+  });
+
+  app.route({
+    method: ['GET', 'HEAD'],
+    url: '/audio/weeks/:lang/:filename',
+    handler: async (req, reply) => {
+      const { lang, filename } = req.params as { lang: string; filename: string };
+      const subdir = AUDIO_LANG_SUBDIRS[lang];
+      if (!subdir) {
+        return reply.code(400).send({ error: 'Unsupported audio language' });
+      }
+      return serveWeekAudioFile(req, reply, subdir, filename);
     },
   });
 
@@ -550,6 +582,7 @@ export async function buildFastifyApp(
       textQuery: body.textQuery,
       productOrShopName: body.productOrShopName,
       clientUuid: body.clientUuid || `scan-${Date.now()}`,
+      locale: body.locale,
     });
   });
 
@@ -576,6 +609,7 @@ export async function buildFastifyApp(
     return ctx.domain.generateRecipes({
       cravingMood: body.cravingMood || '酸甜开胃防反胃',
       pantryItems: body.pantryItems,
+      locale: body.locale,
     });
   });
 
@@ -622,6 +656,7 @@ export async function buildFastifyApp(
       text: body.text,
       imageBase64: body.imageBase64,
       url: body.url,
+      locale: body.locale,
     });
   });
 

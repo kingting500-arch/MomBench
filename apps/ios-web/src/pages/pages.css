@@ -1175,8 +1175,10 @@
 .wap-card {
   padding: 16px 18px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   min-width: 0;
+  overflow: hidden;
   transition: box-shadow 0.3s var(--ease-soft), background-color 0.3s var(--ease-soft);
 }
 .wap-card.is-playing {

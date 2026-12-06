@@ -1,5 +1,6 @@
 import type { FoodSafetyItem, FoodDictionaryResponse, TrafficLightLevel } from '@mombench/shared-contract';
 import { api } from '../api/client';
+import { normalizeCrossLangQuery } from '../i18n';
 import { getAllFoods, kvGet, replaceFoods } from './db';
 
 export interface IndexedFood {
@@ -143,7 +144,7 @@ const LEVEL_ORDER: Record<string, number> = { red: 0, yellow: 1, green: 2 };
 /** Pure in-memory search — typically 1–3ms for 1,200+ aliases. */
 export function searchFoods({ q, category, level, limit = 80 }: FoodQuery): { results: FoodSafetyItem[]; totalMatches: number; ms: number } {
   const t0 = performance.now();
-  const query = q.trim().toLowerCase().replace(/\s+/g, '');
+  const query = normalizeCrossLangQuery(q).toLowerCase().replace(/\s+/g, '');
   const out: { s: number; it: IndexedFood }[] = [];
   for (const it of index) {
     if (category && category !== '全部' && it.item.category !== category) continue;

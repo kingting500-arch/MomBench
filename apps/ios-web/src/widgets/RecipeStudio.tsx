@@ -2,14 +2,15 @@ import { useState } from 'react';
 import type { CreatePartnerWishRequest, GeneratedRecipe, GenerateRecipesResponse, PartnerWish } from '@mombench/shared-contract';
 import { api, sendOrQueue } from '../api/client';
 import { useApp } from '../state/store';
+import { fmtDadName, pick } from '../i18n';
 import { Md } from '../lib/md';
 import { CardHead } from '../design-system/components';
 
-const MOODS = [
-  { key: '酸甜开胃防反胃', emoji: '🍅' },
-  { key: '清淡无油烟汤面', emoji: '🍜' },
-  { key: '补铁补钙快手菜', emoji: '🥩' },
-  { key: '晚间低升糖加餐', emoji: '🌙' },
+const MOODS: Array<{ key: string; emoji: string; label: [string, string, string] }> = [
+  { key: '酸甜开胃防反胃', emoji: '🍅', label: ['酸甜开胃防反胃', 'Tangy & Anti-Nausea', '酸甜開胃防反胃'] },
+  { key: '清淡无油烟汤面', emoji: '🍜', label: ['清淡无油烟汤面', 'Light Broth & Noodles', '清淡無油煙湯麵'] },
+  { key: '补铁补钙快手菜', emoji: '🥩', label: ['补铁补钙快手菜', 'Quick Iron & Calcium', '補鐵補鈣快手菜'] },
+  { key: '晚间低升糖加餐', emoji: '🌙', label: ['晚间低升糖加餐', 'Evening Low-GI Snack', '晚間低升糖宵夜'] },
 ];
 
 /** Offline fallback — gentle first-trimester picks so the button never feels broken away from home. */
@@ -86,9 +87,10 @@ function toWish(r: GeneratedRecipe): CreatePartnerWishRequest {
 }
 
 export function RecipeCard({ r }: { r: GeneratedRecipe }) {
-  const { toast, setWishes, profile } = useApp();
+  const { toast, setWishes, profile, locale } = useApp();
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
+  const dad = fmtDadName(locale, profile.dadNickname);
 
   const send = async () => {
     const payload = toWish(r);
@@ -106,9 +108,13 @@ export function RecipeCard({ r }: { r: GeneratedRecipe }) {
       const real = res.data && 'wish' in res.data ? res.data.wish : (res.data as PartnerWish | undefined);
       setWishes((list) => [real?.id ? real : optimistic, ...list.filter((w) => w.id !== real?.id)]);
       setSent(true);
-      toast(res.queued ? '🌿 已暂存，回家后自动发给' + profile.dadNickname : `💗 已发给${profile.dadNickname}，买菜清单同步好了`);
+      toast(
+        res.queued
+          ? pick(locale, `🌿 已暂存，回家后自动发给${dad}`, `🌿 Queued — will sync to ${dad} on home Wi‑Fi`, `🌿 已暫存，返屋企後自動發俾${dad}`)
+          : pick(locale, `💗 已发给${dad}，买菜清单同步好了`, `💗 Sent to ${dad} with grocery checklist`, `💗 已發俾${dad}，買餸清單同步好喇`),
+      );
     } catch {
-      toast('发送失败，稍后再试');
+      toast(pick(locale, '发送失败，稍后再试', 'Could not send — please try again', '發送失敗，稍後再試'));
     }
   };
 
@@ -119,10 +125,12 @@ export function RecipeCard({ r }: { r: GeneratedRecipe }) {
           <div className="recipe-name">{r.dishName}</div>
           {r.subtitle && <div className="small muted">{r.subtitle}</div>}
         </div>
-        <span className="tag">{r.prepTimeMinutes} 分钟</span>
+        <span className="tag">{pick(locale, `${r.prepTimeMinutes} 分钟`, `${r.prepTimeMinutes} min`, `${r.prepTimeMinutes} 分鐘`)}</span>
       </div>
       <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>
-        <span className={`tag ${r.giLevel === 'high' ? 'amber' : 'sage'}`}>{r.giLevel === 'low' ? '低 GI' : r.giLevel === 'medium' ? '中 GI' : '高 GI'}</span>
+        <span className={`tag ${r.giLevel === 'high' ? 'amber' : 'sage'}`}>
+          {r.giLevel === 'low' ? pick(locale, '低 GI', 'Low GI', '低 GI') : r.giLevel === 'medium' ? pick(locale, '中 GI', 'Med GI', '中 GI') : pick(locale, '高 GI', 'High GI', '高 GI')}
+        </span>
         {r.keyNutrients?.slice(0, 3).map((n) => (
           <span key={n} className="tag peach">
             {n}
@@ -133,8 +141,8 @@ export function RecipeCard({ r }: { r: GeneratedRecipe }) {
       {open && (
         <div className="stack-sm" style={{ marginTop: 10 }}>
           <div className="small">
-            <b>食材：</b>
-            {r.ingredients.map((i) => `${i.name} ${i.amount}${i.optional ? '（可选）' : ''}`).join('、')}
+            <b>{pick(locale, '食材：', 'Ingredients: ', '食材：')}</b>
+            {r.ingredients.map((i) => `${i.name} ${i.amount}${i.optional ? pick(locale, '（可选）', ' (opt.)', '（可選）') : ''}`).join(locale === 'en' ? ', ' : '、')}
           </div>
           <Md text={r.stepsMd} />
           <div className="tip-line warn">🛡️ {r.cookingSafetyNote}</div>
@@ -142,10 +150,12 @@ export function RecipeCard({ r }: { r: GeneratedRecipe }) {
       )}
       <div className="grid-2" style={{ marginTop: 12 }}>
         <button className="btn ghost sm" onClick={() => setOpen((o) => !o)}>
-          {open ? '收起做法' : '看做法'}
+          {open ? pick(locale, '收起做法', 'Hide Steps', '收起做法') : pick(locale, '看做法', 'View Steps', '睇做法')}
         </button>
         <button className="btn peach sm" onClick={send} disabled={sent}>
-          {sent ? '✓ 已发给老公' : '💗 馋这个，发给老公'}
+          {sent
+            ? pick(locale, `✓ 已发给${dad}`, `✓ Sent to ${dad}`, `✓ 已發俾${dad}`)
+            : pick(locale, `💗 馋这个，发给${dad}`, `💗 Send to ${dad}`, `💗 想食呢個，發俾${dad}`)}
         </button>
       </div>
     </article>
@@ -153,7 +163,7 @@ export function RecipeCard({ r }: { r: GeneratedRecipe }) {
 }
 
 export function RecipeStudio() {
-  const { online, toast, boot } = useApp();
+  const { online, toast, boot, locale } = useApp();
   const [mood, setMood] = useState(MOODS[0]!.key);
   const [pantry, setPantry] = useState('');
   const [busy, setBusy] = useState(false);
@@ -164,7 +174,11 @@ export function RecipeStudio() {
     setBusy(true);
     setOfflineNote(false);
     try {
-      const r = await api.post<GenerateRecipesResponse | GeneratedRecipe[]>('/api/diet/recipes/generate', { cravingMood: mood, pantryItems: pantry.trim() || undefined }, 60000);
+      const r = await api.post<GenerateRecipesResponse | GeneratedRecipe[]>(
+        '/api/diet/recipes/generate',
+        { cravingMood: mood, pantryItems: pantry.trim() || undefined, locale },
+        60000,
+      );
       const list = Array.isArray(r) ? r : r?.recipes;
       if (list?.length) setRecipes(list);
       else throw new Error('empty');
@@ -196,7 +210,7 @@ export function RecipeStudio() {
       const picks = (matching.length >= 2 ? matching : [...matching, ...filteredPool.filter((r) => r.cravingMood !== mood)]).slice(0, 3);
       setRecipes(picks);
       setOfflineNote(true);
-      if (online) toast('AI 主厨在忙，先送上 3 道安心家常菜');
+      if (online) toast(pick(locale, 'AI 主厨在忙，先送上 3 道安心家常菜', 'AI chef is busy — here are 3 curated safe home dishes', 'AI 主廚忙緊，先送上 3 道安心家常菜'));
     } finally {
       setBusy(false);
     }
@@ -204,26 +218,45 @@ export function RecipeStudio() {
 
   return (
     <section className="card">
-      <CardHead icon="👩‍🍳" title="今天馋什么？AI 开胃食谱" sub="结合孕周与个人禁忌，一键发给老公买菜下厨" />
+      <CardHead
+        icon="👩‍🍳"
+        title={pick(locale, '今天馋什么？AI 开胃食谱', 'Craving Something? AI Pregnancy Recipes', '今日想食乜？AI 開胃食譜')}
+        sub={pick(locale, '结合孕周与个人禁忌，一键发给老公买菜下厨', 'Tailored to your week & allergies · 1-tap send to partner', '配合孕週同個人禁忌，一鍵發俾老公買餸煮飯')}
+      />
       <div className="mood-grid">
         {MOODS.map((m) => (
           <button key={m.key} className="mood" aria-pressed={mood === m.key} onClick={() => setMood(m.key)}>
             <span>{m.emoji}</span>
-            {m.key}
+            {pick(locale, m.label[0], m.label[1], m.label[2])}
           </button>
         ))}
       </div>
-      <input className="input" style={{ marginTop: 10 }} placeholder="冰箱里有什么？如：番茄、鸡蛋、牛肉（可不填）" value={pantry} onChange={(e) => setPantry(e.target.value)} />
+      <input
+        className="input"
+        style={{ marginTop: 10 }}
+        placeholder={pick(locale, '冰箱里有什么？如：番茄、鸡蛋、牛肉（可不填）', 'What is in your fridge? e.g. tomatoes, eggs, beef (optional)', '雪櫃有啲乜？例如：番茄、雞蛋、牛肉（可唔填）')}
+        value={pantry}
+        onChange={(e) => setPantry(e.target.value)}
+      />
       <button className="btn block" style={{ marginTop: 10 }} onClick={gen} disabled={busy}>
         {busy ? (
           <>
-            <span className="spinner" /> 温柔助产士主厨构思中…
+            <span className="spinner" /> {pick(locale, '温柔助产士主厨构思中…', 'Crafting pregnancy-safe recipes…', '溫柔助產士主廚構思緊…')}
           </>
         ) : (
-          '✨ 生成 2–3 道开胃食谱'
+          pick(locale, '✨ 生成 2–3 道开胃食谱', '✨ Generate 2–3 Safe Recipes', '✨ 生成 2–3 道開胃食譜')
         )}
       </button>
-      {offlineNote && <p className="tiny faint" style={{ marginTop: 8 }}>🌿 当前为离线精选食谱，回家连上 Wi-Fi 后可生成专属 AI 食谱。</p>}
+      {offlineNote && (
+        <p className="tiny faint" style={{ marginTop: 8 }}>
+          {pick(
+            locale,
+            '🌿 当前为离线精选食谱，回家连上 Wi-Fi 后可生成专属 AI 食谱。',
+            '🌿 Showing curated offline recipes — reconnect on home Wi‑Fi for live AI dishes.',
+            '🌿 目前係離線精選食譜，返屋企連 Wi‑Fi 後可生成專屬 AI 食譜。',
+          )}
+        </p>
+      )}
       {recipes.length > 0 && (
         <div className="stack" style={{ marginTop: 14 }}>
           {recipes.map((r) => (

@@ -4,7 +4,7 @@
  * - /api/*: network-first with 4s timeout, falls back to last cached GET (bootstrap, dictionary, meds, milestones…)
  * - Never caches POST/PATCH/PUT (those go through the IndexedDB outbox in the app)
  */
-const VERSION = 'mombench-v2.0.0';
+const VERSION = 'mombench-v2.1.0';
 const SHELL_CACHE = `${VERSION}-shell`;
 const API_CACHE = `${VERSION}-api`;
 const AUDIO_CACHE = 'mombench-audio-v1';

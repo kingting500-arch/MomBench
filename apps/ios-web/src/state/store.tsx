@@ -16,6 +16,7 @@ import { ensureFoods, refreshFoodsFromServer } from '../offline/foodSearch';
 import { ensureMeds, refreshMedsFromServer } from '../offline/medSearch';
 import { onSyncEvent, setBaseSeq, startSync } from '../offline/sync';
 import { addDays, computeGestation, todayISO } from '../lib/gestation';
+import { localeMeta, nextLocale, pick, resolveInitialLocale, type Locale } from '../i18n';
 
 export type View = 'mom' | 'dad';
 export type Tab = 'today' | 'diet' | 'health' | 'toolbox';
@@ -45,6 +46,9 @@ interface Ctx {
   nightPref: NightPref;
   isNight: boolean;
   cycleNight: () => void;
+  locale: Locale;
+  setLocale: (l: Locale) => void;
+  cycleLocale: () => void;
   captureOpen: CaptureIntent | null;
   openCapture: (i?: CaptureIntent) => void;
   closeCapture: () => void;
@@ -106,6 +110,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [view, setViewState] = useState<View>(() => (localStorage.getItem('mb.view') as View) || (location.hash.includes('dad') ? 'dad' : 'mom'));
   const [tab, setTabState] = useState<Tab>(() => (sessionStorage.getItem('mb.tab') as Tab) || 'today');
   const [nightPref, setNightPref] = useState<NightPref>(() => (localStorage.getItem('mb.night') as NightPref) || 'auto');
+  const [locale, setLocaleState] = useState<Locale>(() => resolveInitialLocale());
   const [clockTick, setClockTick] = useState(0);
   const [captureOpen, setCaptureOpen] = useState<CaptureIntent | null>(null);
   const [urgent, setUrgent] = useState<Ctx['urgent']>(null);
@@ -146,8 +151,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', isNight ? 'night' : 'day');
     const meta = document.querySelectorAll('meta[name="theme-color"]');
-    meta.forEach((m) => m.setAttribute('content', isNight ? '#191614' : '#FAF7F2'));
+    meta.forEach((m) => m.setAttribute('content', isNight ? '#151621' : '#F1F5FC'));
   }, [isNight]);
+
+  useEffect(() => {
+    const meta = localeMeta(locale);
+    document.documentElement.lang = meta.htmlLang;
+    document.title = meta.docTitle;
+  }, [locale]);
 
   useEffect(() => {
     const t = window.setInterval(() => setClockTick((x) => x + 1), 60000);
@@ -287,6 +298,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const setLocale = useCallback((l: Locale) => {
+    setLocaleState(l);
+    try {
+      localStorage.setItem('mb.locale', l);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const cycleLocale = useCallback(() => {
+    setLocaleState((cur) => {
+      const next = nextLocale(cur);
+      try {
+        localStorage.setItem('mb.locale', next);
+      } catch {
+        /* ignore */
+      }
+      const label = pick(next, '已切换为简体中文', 'Switched to English', '已切換為粵語');
+      const id = Date.now() + Math.random();
+      setToasts((t) => [...t.slice(-2), { id, msg: `🌐 ${label}` }]);
+      window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 2200);
+      return next;
+    });
+  }, []);
+
   const updateProfile = useCallback(
     async (patch: UpdateProfilePayload) => {
       const merged = { ...profile, ...patch, updatedAt: new Date().toISOString() } as PregnancyProfile;
@@ -333,6 +369,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     nightPref,
     isNight,
     cycleNight,
+    locale,
+    setLocale,
+    cycleLocale,
     captureOpen,
     openCapture: (i) => setCaptureOpen(i ?? {}),
     closeCapture: () => setCaptureOpen(null),
