@@ -74,7 +74,11 @@ export function Sheet({
             <h2 className="sheet-title" id={labelledBy}>
               {title}
             </h2>
-            <button className="icon-btn" onClick={onClose} aria-label="关闭">
+            <button
+              className="icon-btn"
+              onClick={onClose}
+              aria-label={typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'Close' : typeof document !== 'undefined' && document.documentElement.lang === 'zh-HK' ? '關閉' : '关闭'}
+            >
               <IconClose />
             </button>
           </div>
@@ -176,7 +180,22 @@ export const LEVEL_TEXT: Record<TrafficLightLevel, string> = {
 export const LEVEL_EMOJI: Record<TrafficLightLevel, string> = { green: '🟢', yellow: '🟡', red: '🔴' };
 
 export function Level({ level, size, text }: { level: TrafficLightLevel; size?: 'lg'; text?: string }) {
-  return <span className={`level ${level} ${size ?? ''}`}>{text ?? LEVEL_TEXT[level] ?? level}</span>;
+  const loc = typeof document !== 'undefined' ? document.documentElement.lang : 'zh-CN';
+  const fallback =
+    loc === 'en'
+      ? level === 'green'
+        ? 'Safe'
+        : level === 'yellow'
+          ? 'Moderate'
+          : 'Avoid'
+      : loc === 'zh-HK'
+        ? level === 'green'
+          ? '安心食'
+          : level === 'yellow'
+            ? '適量食'
+            : '嚴禁食'
+        : LEVEL_TEXT[level];
+  return <span className={`level ${level} ${size ?? ''}`}>{text ?? fallback ?? level}</span>;
 }
 
 export function CardHead({ icon, title, sub, right }: { icon?: ReactNode; title: ReactNode; sub?: ReactNode; right?: ReactNode }) {

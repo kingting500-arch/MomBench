@@ -4,6 +4,7 @@ import { useApp } from '../state/store';
 import { api, sendOrQueue, uuid } from '../api/client';
 import { kvGet, kvSet, localLogList, localLogPut } from '../offline/db';
 import { softTap, spawnRipple, fmtTime, fmtDate } from '../lib/ux';
+import { pick, type Locale } from '../i18n';
 import { Seg, Empty } from '../design-system/components';
 import { IconFoot } from '../design-system/icons';
 
@@ -36,20 +37,48 @@ function mmss(ms: number) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`;
 }
 
-function reducedMovementAlert(count: number, minutes: number): RedFlagAlert {
+function reducedMovementAlert(locale: Locale, count: number, minutes: number): RedFlagAlert {
   return {
     triggered: true,
     code: 'REDUCED_FETAL_MOVEMENT',
     category: 'reduced_fetal_movement',
     severity: 'urgent_er',
-    title: `${minutes} 分钟内有效胎动仅 ${count} 次，请尽快复核`,
-    summaryMd: '孕 28 周后 2 小时有效胎动少于 10 次，或比平日规律明显减少一半以上，需要及时做胎心监护确认宝宝状态。先别慌，按下面的步骤做。',
-    immediateActions: [
-      '吃点东西、喝杯温水，左侧卧安静专注再数 1 小时',
-      '若仍明显少于平时，立即前往建档医院产科急诊做胎心监护（NST）',
-      '不需要等到第二天的产检',
-    ],
-    doNotActions: ['不要用拍打肚子的方式“叫醒”宝宝后就放心'],
+    title: pick(
+      locale,
+      `${minutes} 分钟内有效胎动仅 ${count} 次，请尽快复核`,
+      `Only ${count} effective ${count === 1 ? 'movement' : 'movements'} in ${minutes} min — please recheck promptly`,
+      `${minutes} 分鐘內有效胎動得 ${count} 次，請盡快覆核`,
+    ),
+    summaryMd: pick(
+      locale,
+      '孕 28 周后 2 小时有效胎动少于 10 次，或比平日规律明显减少一半以上，需要及时做胎心监护确认宝宝状态。先别慌，按下面的步骤做。',
+      "After Week 28, fewer than 10 effective movements in 2 hours — or a drop of more than half from your baby's usual pattern — needs timely fetal heart monitoring (NST). Stay calm and follow these steps.",
+      '孕 28 週後 2 小時有效胎動少於 10 次，或者比平時規律明顯少咗一半以上，需要及時做胎心監護確認 BB 狀況。先唔使驚，跟住以下步驟做。',
+    ),
+    immediateActions: pick(
+      locale,
+      [
+        '吃点东西、喝杯温水，左侧卧安静专注再数 1 小时',
+        '若仍明显少于平时，立即前往建档医院产科急诊做胎心监护（NST）',
+        '不需要等到第二天的产检',
+      ],
+      [
+        'Have a light snack and a glass of warm water, lie on your left side, and count quietly for 1 more hour',
+        'If movement is still noticeably lower than usual, go straight to obstetric triage / L&D for an NST',
+        "Do not wait until tomorrow's prenatal appointment",
+      ],
+      [
+        '食啲嘢、飲杯暖水，向左側瞓低安靜專注再數 1 小時',
+        '如果仍然明顯少過平時，即刻去醫院產科急症做胎心監護（NST）',
+        '唔使等到聽日產檢先問',
+      ],
+    ),
+    doNotActions: pick(
+      locale,
+      ['不要用拍打肚子的方式“叫醒”宝宝后就放心'],
+      ['Do not poke or tap your belly to "wake" the baby and assume everything is fine'],
+      ['唔好用拍肚嘅方式「叫醒」BB 後就掉以輕心'],
+    ),
     notifyPartnerSuggested: true,
   };
 }
@@ -59,7 +88,7 @@ function reducedMovementAlert(count: number, minutes: number): RedFlagAlert {
  * Taps inside a 5-minute window merge into ONE effective movement cluster (obstetric counting rule).
  */
 export function KickCounter({ compact }: { compact?: boolean }) {
-  const { gestation, showUrgent, toast } = useApp();
+  const { gestation, showUrgent, toast, locale } = useApp();
   const [active, setActive] = useState<ActiveSession | null>(null);
   const [now, setNow] = useState(Date.now());
   const [history, setHistory] = useState<LocalKickLog[]>([]);
@@ -171,7 +200,7 @@ export function KickCounter({ compact }: { compact?: boolean }) {
           rawTapTimestamps: active.taps,
           durationMinutes,
         },
-        '数胎动记录',
+        pick(locale, '数胎动记录', 'Kick count log', '數胎動記錄'),
       );
       queued = res.queued;
       if (res.data?.redFlagAlert?.triggered) showUrgent(res.data.redFlagAlert);
@@ -180,13 +209,27 @@ export function KickCounter({ compact }: { compact?: boolean }) {
     }
     await localLogPut('kick', log.clientUuid, { ...log, queued });
     void loadHistory();
-    if (verdict === 'needs_attention_recheck') showUrgent(reducedMovementAlert(effective, durationMinutes));
-    else if (reassuring) toast('👣 宝宝今天很活跃，可以安心休息啦');
-    else toast(queued ? '已离线保存，回家连上 Wi-Fi 自动同步' : `已记录 ${effective} 次有效胎动`);
+    if (verdict === 'needs_attention_recheck') showUrgent(reducedMovementAlert(locale, effective, durationMinutes));
+    else if (reassuring) {
+      toast(pick(locale, '👣 宝宝今天很活跃，可以安心休息啦', '👣 Baby is active today — rest easy!', '👣 BB 今日好活躍，可以安心休息啦'));
+    } else {
+      toast(
+        queued
+          ? pick(locale, '已离线保存，回家连上 Wi-Fi 自动同步', 'Saved offline — will sync automatically on home Wi-Fi', '已離線儲存，返屋企連上 Wi-Fi 自動同步')
+          : pick(
+              locale,
+              `已记录 ${effective} 次有效胎动`,
+              `Logged ${effective} effective ${effective === 1 ? 'movement' : 'movements'}`,
+              `已記錄 ${effective} 次有效胎動`,
+            ),
+      );
+    }
   };
 
   const cancel = () => {
-    if (active && active.taps.length > 2 && !window.confirm('放弃本次计数？')) return;
+    if (active && active.taps.length > 2 && !window.confirm(pick(locale, '放弃本次计数？', 'Discard this kick-counting session?', '確定放棄今次計數？'))) {
+      return;
+    }
     persist(null);
   };
 
@@ -199,12 +242,12 @@ export function KickCounter({ compact }: { compact?: boolean }) {
       {!active && (
         <div className="kick-mode">
           <Seg
-            ariaLabel="计数方法"
+            ariaLabel={pick(locale, '计数方法', 'Counting method', '計數方式')}
             value={mode}
             onChange={setMode}
             options={[
-              { value: '2h', label: '2 小时数满 10 次' },
-              { value: '1h', label: '早中晚各 1 小时' },
+              { value: '2h', label: pick(locale, '2 小时数满 10 次', '10 kicks in 2 hrs', '2 小時數夠 10 次') },
+              { value: '1h', label: pick(locale, '早中晚各 1 小时', '1 hr × 3 daily', '早午晚各 1 小時') },
             ]}
           />
         </div>
@@ -228,21 +271,30 @@ export function KickCounter({ compact }: { compact?: boolean }) {
         <button
           className="kick-btn ripple-host"
           onPointerDown={tap}
-          aria-label={active ? `宝宝动了，当前有效胎动 ${effective} 次` : '开始数胎动'}
+          aria-label={
+            active
+              ? pick(
+                  locale,
+                  `宝宝动了，当前有效胎动 ${effective} 次`,
+                  `Log a kick, ${effective} effective ${effective === 1 ? 'movement' : 'movements'} so far`,
+                  `BB 郁咗，目前有效胎動 ${effective} 次`,
+                )
+              : pick(locale, '开始数胎动', 'Start kick counter', '開始數胎動')
+          }
         >
           {active ? (
             <>
               <span className="kick-count" key={effective}>
                 {effective}
               </span>
-              <span className="kick-unit">次有效胎动</span>
-              <span className="kick-hint">宝宝动了就轻点</span>
+              <span className="kick-unit">{pick(locale, '次有效胎动', effective === 1 ? 'effective kick' : 'effective kicks', '次有效胎動')}</span>
+              <span className="kick-hint">{pick(locale, '宝宝动了就轻点', 'Tap whenever baby moves', 'BB 郁就輕點一下')}</span>
             </>
           ) : (
             <>
               <IconFoot className="kick-foot" />
-              <span className="kick-start">轻点开始</span>
-              <span className="kick-hint">侧卧盲按也能点中</span>
+              <span className="kick-start">{pick(locale, '轻点开始', 'Tap to Start', '輕點開始')}</span>
+              <span className="kick-hint">{pick(locale, '侧卧盲按也能点中', 'Easy to tap eyes-closed', '側瞓合埋眼都撳得中')}</span>
             </>
           )}
         </button>
@@ -253,37 +305,63 @@ export function KickCounter({ compact }: { compact?: boolean }) {
           <div className="kick-stats">
             <div>
               <b>{mmss(elapsed)}</b>
-              <span>已计时 / {active.mode === '1h' ? '60' : '120'} 分钟</span>
+              <span>
+                {pick(
+                  locale,
+                  `已计时 / ${active.mode === '1h' ? '60' : '120'} 分钟`,
+                  `Elapsed / ${active.mode === '1h' ? '60' : '120'} min`,
+                  `已計時 / ${active.mode === '1h' ? '60' : '120'} 分鐘`,
+                )}
+              </span>
             </div>
             <div>
               <b>{active.taps.length}</b>
-              <span>原始点击</span>
+              <span>{pick(locale, '原始点击', 'Raw taps', '原始點擊')}</span>
             </div>
             <div>
               <b>
                 {effective}/{target}
               </b>
-              <span>有效 / 目标</span>
+              <span>{pick(locale, '有效 / 目标', 'Effective / Goal', '有效 / 目標')}</span>
             </div>
           </div>
           <p className="kick-merge" aria-live="polite">
-            {mergingLeft > 0 ? (
-              <>
-                🌊 5 分钟内的连续踢打会自动合并为 <b>第 {effective} 次</b>有效胎动 · 本簇还剩 {mmss(mergingLeft)}
-              </>
-            ) : (
-              <>下一次胎动将记为第 {effective + 1} 次有效胎动</>
-            )}
+            {mergingLeft > 0
+              ? pick(
+                  locale,
+                  <>
+                    🌊 5 分钟内的连续踢打会自动合并为 <b>第 {effective} 次</b>有效胎动 · 本簇还剩 {mmss(mergingLeft)}
+                  </>,
+                  <>
+                    🌊 Consecutive kicks within 5 min count as <b>movement #{effective}</b> · {mmss(mergingLeft)} left in cluster
+                  </>,
+                  <>
+                    🌊 5 分鐘內嘅連續踢動會自動合併為 <b>第 {effective} 次</b>有效胎動 · 本組仲剩 {mmss(mergingLeft)}
+                  </>,
+                )
+              : pick(
+                  locale,
+                  <>下一次胎动将记为第 {effective + 1} 次有效胎动</>,
+                  <>Next kick will count as effective movement #{effective + 1}</>,
+                  <>下一次胎動將會計作第 {effective + 1} 次有效胎動</>,
+                )}
           </p>
           {elapsed > targetMs && effective < target && gestation.weeks >= 28 && (
-            <p className="kick-warn">已满计数时长，有效胎动少于目标。结束本次后会给你清晰的复核步骤。</p>
+            <p className="kick-warn">
+              {pick(
+                locale,
+                '已满计数时长，有效胎动少于目标。结束本次后会给你清晰的复核步骤。',
+                'Target time reached with fewer kicks than expected. Tap Finish & Save for clear recheck steps.',
+                '已經夠計數時間，但有效胎動少於目標。結束今次計數後會畀你清晰嘅覆核步驟。',
+              )}
+            </p>
           )}
           <div className="row" style={{ justifyContent: 'center' }}>
             <button className="btn ghost sm" onClick={cancel}>
-              放弃
+              {pick(locale, '放弃', 'Discard', '放棄')}
             </button>
             <button className="btn" onClick={finish}>
-              结束并保存
+              {pick(locale, '结束并保存', 'Finish & Save', '結束並儲存')}
             </button>
           </div>
         </div>
@@ -292,25 +370,42 @@ export function KickCounter({ compact }: { compact?: boolean }) {
       {!compact && !active && (
         <div className="kick-history">
           <div className="eyebrow" style={{ margin: '4px 2px 8px' }}>
-            最近记录
+            {pick(locale, '最近记录', 'Recent Sessions', '最近記錄')}
           </div>
           {history.length ? (
             <div className="list">
               {history.slice(0, 6).map((h) => (
                 <div className="list-row" key={h.clientUuid}>
                   <span className={`tag ${h.statusVerdict === 'needs_attention_recheck' ? 'amber' : 'sage'}`}>
-                    {h.statusVerdict === 'needs_attention_recheck' ? '需复核' : '安心'}
+                    {h.statusVerdict === 'needs_attention_recheck'
+                      ? pick(locale, '需复核', 'Recheck', '需覆核')
+                      : pick(locale, '安心', 'Reassuring', '安心')}
                   </span>
                   <span className="grow small">
-                    {fmtDate(h.startedAt)} {fmtTime(h.startedAt)} · {h.durationMinutes} 分钟
+                    {fmtDate(h.startedAt, locale)} {fmtTime(h.startedAt)} ·{' '}
+                    {pick(locale, `${h.durationMinutes} 分钟`, `${h.durationMinutes} min`, `${h.durationMinutes} 分鐘`)}
                   </span>
-                  <b>{h.effectiveKickCount} 次</b>
-                  {h.queued && <span className="tag">待同步</span>}
+                  <b>
+                    {pick(
+                      locale,
+                      `${h.effectiveKickCount} 次`,
+                      `${h.effectiveKickCount} ${h.effectiveKickCount === 1 ? 'kick' : 'kicks'}`,
+                      `${h.effectiveKickCount} 次`,
+                    )}
+                  </b>
+                  {h.queued && <span className="tag">{pick(locale, '待同步', 'Pending sync', '待同步')}</span>}
                 </div>
               ))}
             </div>
           ) : (
-            <Empty emoji="👣">还没有记录。孕 28 周后每天固定时间数一数，是和宝宝最温柔的对话。</Empty>
+            <Empty emoji="👣">
+              {pick(
+                locale,
+                '还没有记录。孕 28 周后每天固定时间数一数，是和宝宝最温柔的对话。',
+                'No sessions yet. After Week 28, counting kicks at the same time each day is a gentle daily check-in with your baby.',
+                '暫時未有記錄。孕 28 週後每日固定時間數一數，係同 BB 最溫柔嘅互動。',
+              )}
+            </Empty>
           )}
         </div>
       )}

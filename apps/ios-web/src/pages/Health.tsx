@@ -57,14 +57,22 @@ export default function HealthPage() {
 
   const kickCard = kickPinned ? (
     <section className="card h-tool-card" aria-labelledby="h-kick">
-      <CardHead icon={<IconFoot />} title={<span id="h-kick">呼吸涟漪 · 数胎动</span>} sub="5 分钟内的连续踢打自动合并为 1 次有效胎动" />
+      <CardHead
+        icon={<IconFoot />}
+        title={<span id="h-kick">{pick(locale, '呼吸涟漪 · 数胎动', 'Calm Kick Counter', '呼吸漣漪 · 數胎動')}</span>}
+        sub={pick(locale, '5 分钟内的连续踢打自动合并为 1 次有效胎动', 'Consecutive kicks within 5 min merge into 1 session kick', '5 分鐘內連續踢打自動合併為 1 次有效胎動')}
+      />
       <KickCounter />
     </section>
   ) : null;
 
   const contractionCard = contractionPinned ? (
     <section className="card h-tool-card" aria-labelledby="h-ctr">
-      <CardHead icon={<IconTimer />} title={<span id="h-ctr">5-1-1 宫缩计时器</span>} sub="轻点开始 / 结束，自动算持续与间隔" />
+      <CardHead
+        icon={<IconTimer />}
+        title={<span id="h-ctr">{pick(locale, '5-1-1 宫缩计时器', '5-1-1 Contraction Timer', '5-1-1 宮縮計時器')}</span>}
+        sub={pick(locale, '轻点开始 / 结束，自动算持续与间隔', 'Tap Start / Stop to auto-calc duration & interval', '輕點開始／結束，自動計時長同間隔')}
+      />
       <ContractionTimer />
     </section>
   ) : null;
@@ -111,18 +119,29 @@ export default function HealthPage() {
             </span>
             <span className="grow">
               <span className="tiny muted" style={{ display: 'block' }}>
-                下一次产检 · {windowLabel(next)}
+                {pick(locale, '下一次产检', 'Next Checkup', '下一次產檢')} · {windowLabel(next, locale)}
               </span>
               <b>{next.title}</b>
               <span className="row wrap" style={{ gap: 6, marginTop: 4 }}>
-                {next.requiresFasting && <span className="tag amber">🍽️ 需空腹</span>}
+                {next.requiresFasting && <span className="tag amber">🍽️ {pick(locale, '需空腹', 'Fasting', '需空肚')}</span>}
                 {next.scheduledDate ? (
                   <span className="tag sage">
-                    📅 {fmtDate(next.scheduledDate)}
-                    {nextCountdown != null && nextCountdown >= 0 ? ` · ${nextCountdown === 0 ? '就是今天' : `还有 ${nextCountdown} 天`}` : ''}
+                    📅 {fmtDate(next.scheduledDate, locale)}
+                    {nextCountdown != null && nextCountdown >= 0
+                      ? ` · ${
+                          nextCountdown === 0
+                            ? pick(locale, '就是今天', 'Today', '就係今日')
+                            : pick(locale, `还有 ${nextCountdown} 天`, `in ${nextCountdown}d`, `仲有 ${nextCountdown} 日`)
+                        }`
+                      : ''}
                   </span>
                 ) : (
-                  <span className="tag">{weeksToNext ? `约 ${weeksToNext} 周后` : '就在这几周'} · 可在时间轴里预约</span>
+                  <span className="tag">
+                    {weeksToNext
+                      ? pick(locale, `约 ${weeksToNext} 周后`, `In ~${weeksToNext} wk`, `約 ${weeksToNext} 週後`)
+                      : pick(locale, '就在这几周', 'Coming up soon', '就喺呢幾週')}{' '}
+                    · {pick(locale, '可在时间轴里预约', 'Book in timeline below', '可喺時間軸預約')}
+                  </span>
                 )}
               </span>
             </span>
@@ -132,7 +151,18 @@ export default function HealthPage() {
             <div className="h-next">
               <span className="card-icon">🫧</span>
               <span className="grow small">
-                <b>孕 6–8 周</b>做第一次早孕 B 超，看到胎芽胎心后，记得抢约心仪医院<b>建档</b>。
+                {pick(
+                  locale,
+                  <>
+                    <b>孕 6–8 周</b>做第一次早孕 B 超，看到胎芽胎心后，记得抢约心仪医院<b>建档</b>。
+                  </>,
+                  <>
+                    <b>Weeks 6–8</b>: Book your first early ultrasound — once heartbeat is seen, register with your preferred hospital.
+                  </>,
+                  <>
+                    <b>孕 6–8 週</b>照第一次早孕超聲波，見到胎芽胎心後記得預約心儀醫院<b>產檢建檔</b>。
+                  </>,
+                )}
               </span>
             </div>
           )

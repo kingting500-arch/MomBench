@@ -1,6 +1,7 @@
 import type { FoodSafetyItem, FoodDictionaryResponse, TrafficLightLevel } from '@mombench/shared-contract';
 import { api } from '../api/client';
 import { normalizeCrossLangQuery } from '../i18n';
+import { getActiveContentPack, localizeFood, onContentPackChanged } from '../i18n/contentPack';
 import { getAllFoods, kvGet, replaceFoods } from './db';
 
 export interface IndexedFood {
@@ -10,6 +11,7 @@ export interface IndexedFood {
   hay: string;
 }
 
+let rawItems: FoodSafetyItem[] = [];
 let index: IndexedFood[] = [];
 let ready: Promise<void> | null = null;
 let source: 'idb' | 'server' | 'bundled' | 'none' = 'none';
@@ -48,26 +50,39 @@ function camel(raw: Record<string, unknown>): FoodSafetyItem {
 }
 
 function build(items: FoodSafetyItem[]) {
-  index = items
+  rawItems = items;
+  rebuildIndex();
+}
+
+function rebuildIndex() {
+  const pack = getActiveContentPack();
+  index = rawItems
     .filter((i) => i && i.canonicalName)
-    .map((item) => {
+    .map((orig) => {
+      const item = localizeFood(orig, pack);
       const tokens = new Set<string>();
       const add = (s?: string) =>
         (s || '')
           .toLowerCase()
-          .split(/[\s,，、/|;；()（）·]+/)
+          .split(/[\s,，、/|;；()（）·\-]+/)
           .map((t) => t.trim())
           .filter(Boolean)
           .forEach((t) => tokens.add(t));
       add(item.canonicalName);
-      add(item.aliasesPinyin);
+      add(orig.canonicalName);
+      add(orig.aliasesPinyin);
       (item.aliases || []).forEach(add);
+      (orig.aliases || []).forEach(add);
       const name = item.canonicalName.toLowerCase();
       const tk = [...tokens];
-      return { item, name, tokens: tk, hay: [name, ...tk].join(' ') };
+      return { item, name, tokens: tk, hay: [name, orig.canonicalName.toLowerCase(), ...tk].join(' ') };
     });
   subs.forEach((f) => f());
 }
+
+onContentPackChanged(() => {
+  if (rawItems.length) rebuildIndex();
+});
 
 export function onFoodsChanged(fn: () => void): () => void {
   subs.add(fn);
@@ -144,33 +159,44 @@ const LEVEL_ORDER: Record<string, number> = { red: 0, yellow: 1, green: 2 };
 /** Pure in-memory search — typically 1–3ms for 1,200+ aliases. */
 export function searchFoods({ q, category, level, limit = 80 }: FoodQuery): { results: FoodSafetyItem[]; totalMatches: number; ms: number } {
   const t0 = performance.now();
-  const query = normalizeCrossLangQuery(q).toLowerCase().replace(/\s+/g, '');
+  const rawLower = q.trim().toLowerCase();
+  const mappedLower = normalizeCrossLangQuery(q).toLowerCase();
+  const queries = [...new Set([rawLower, mappedLower].map((s) => s.replace(/\s+/g, '')).filter(Boolean))];
+  const rawWords = rawLower ? rawLower.split(/\s+/).filter((w) => w.length >= 2) : [];
   const out: { s: number; it: IndexedFood }[] = [];
   for (const it of index) {
     if (category && category !== '全部' && it.item.category !== category) continue;
     if (level && level !== 'all' && it.item.pregnancyLevel !== level) continue;
     let s = 0;
-    if (!query) s = 1;
-    else if (it.name === query) s = 100;
-    else if (it.name.startsWith(query)) s = 85;
-    else if (it.name.includes(query)) s = 70;
-    else {
-      for (const t of it.tokens) {
-        if (t === query) {
-          s = Math.max(s, 75);
-          break;
+    if (!queries.length) {
+      s = 1;
+    } else {
+      for (const query of queries) {
+        if (it.name === query) s = Math.max(s, 100);
+        else if (it.name.startsWith(query)) s = Math.max(s, 85);
+        else if (it.name.includes(query)) s = Math.max(s, 70);
+        else {
+          for (const t of it.tokens) {
+            if (t === query) {
+              s = Math.max(s, 75);
+              break;
+            }
+            if (t.startsWith(query)) s = Math.max(s, 55);
+            else if (query.length >= 2 && t.includes(query)) s = Math.max(s, 35);
+          }
+          if (!s && query.length >= 2 && it.hay.includes(query)) s = Math.max(s, 20);
         }
-        if (t.startsWith(query)) s = Math.max(s, 55);
-        else if (query.length >= 2 && t.includes(query)) s = Math.max(s, 35);
       }
-      if (!s && query.length >= 2 && it.hay.includes(query)) s = 20;
+      if (!s && rawWords.length > 1 && rawWords.every((w) => it.hay.includes(w))) {
+        s = 45;
+      }
     }
     if (s) out.push({ s, it });
   }
   out.sort(
     (a, b) =>
       b.s - a.s ||
-      (query ? 0 : (LEVEL_ORDER[a.it.item.pregnancyLevel] ?? 3) - (LEVEL_ORDER[b.it.item.pregnancyLevel] ?? 3)) ||
+      (queries.length ? 0 : (LEVEL_ORDER[a.it.item.pregnancyLevel] ?? 3) - (LEVEL_ORDER[b.it.item.pregnancyLevel] ?? 3)) ||
       a.it.name.length - b.it.name.length,
   );
   const results = out.slice(0, limit).map((x) => x.it.item);

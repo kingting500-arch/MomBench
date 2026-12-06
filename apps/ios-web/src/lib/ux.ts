@@ -66,19 +66,43 @@ export function fmtTime(iso?: string | number | null) {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-export function fmtDate(iso?: string | null) {
+function curLocale(): string {
+  if (typeof document !== 'undefined' && document.documentElement.lang) return document.documentElement.lang;
+  return 'zh-CN';
+}
+
+export function fmtDate(iso?: string | null, locale?: string) {
   if (!iso) return '';
   const d = new Date(iso.length <= 10 ? iso + 'T00:00:00' : iso);
+  const loc = locale || curLocale();
+  if (loc === 'en' || loc.startsWith('en-')) {
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
   return `${d.getMonth() + 1}月${d.getDate()}日`;
 }
 
-export function relTime(iso?: string | null) {
+export function relTime(iso?: string | null, locale?: string) {
   if (!iso) return '';
+  const loc = locale || curLocale();
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.round(diff / 60000);
+  if (loc === 'en' || loc.startsWith('en-')) {
+    if (m < 1) return 'Just now';
+    if (m < 60) return `${m}m ago`;
+    const h = Math.round(m / 60);
+    if (h < 24) return `${h}h ago`;
+    return fmtDate(iso, loc);
+  }
+  if (loc === 'zh-HK') {
+    if (m < 1) return '啱啱';
+    if (m < 60) return `${m} 分鐘前`;
+    const h = Math.round(m / 60);
+    if (h < 24) return `${h} 小時前`;
+    return fmtDate(iso, loc);
+  }
   if (m < 1) return '刚刚';
   if (m < 60) return `${m} 分钟前`;
   const h = Math.round(m / 60);
   if (h < 24) return `${h} 小时前`;
-  return fmtDate(iso);
+  return fmtDate(iso, loc);
 }

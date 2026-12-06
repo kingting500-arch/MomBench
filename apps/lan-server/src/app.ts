@@ -253,7 +253,7 @@ export async function buildFastifyApp(
     return {
       ok: true,
       service: 'mombench-lan-server',
-      version: '2.1.0',
+      version: '2.2.0',
       serverTime: new Date().toISOString(),
       seq: ctx.store.getCurrentSeq(),
       lanIp: ctx.cert.lanIp,

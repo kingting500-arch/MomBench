@@ -3,6 +3,7 @@ import type { CreatePartnerWishRequest, GeneratedRecipe, GenerateRecipesResponse
 import { api, sendOrQueue } from '../api/client';
 import { useApp } from '../state/store';
 import { fmtDadName, pick } from '../i18n';
+import { localizeRecipe } from '../i18n/contentPack';
 import { Md } from '../lib/md';
 import { CardHead } from '../design-system/components';
 
@@ -163,7 +164,7 @@ export function RecipeCard({ r }: { r: GeneratedRecipe }) {
 }
 
 export function RecipeStudio() {
-  const { online, toast, boot, locale } = useApp();
+  const { online, toast, boot, locale, contentPack } = useApp();
   const [mood, setMood] = useState(MOODS[0]!.key);
   const [pantry, setPantry] = useState('');
   const [busy, setBusy] = useState(false);
@@ -207,7 +208,9 @@ export function RecipeStudio() {
       });
       const filteredPool = safePool.length ? safePool : pool;
       const matching = filteredPool.filter((r) => r.cravingMood === mood);
-      const picks = (matching.length >= 2 ? matching : [...matching, ...filteredPool.filter((r) => r.cravingMood !== mood)]).slice(0, 3);
+      const picks = (matching.length >= 2 ? matching : [...matching, ...filteredPool.filter((r) => r.cravingMood !== mood)])
+        .slice(0, 3)
+        .map((r) => localizeRecipe(r, contentPack));
       setRecipes(picks);
       setOfflineNote(true);
       if (online) toast(pick(locale, 'AI 主厨在忙，先送上 3 道安心家常菜', 'AI chef is busy — here are 3 curated safe home dishes', 'AI 主廚忙緊，先送上 3 道安心家常菜'));

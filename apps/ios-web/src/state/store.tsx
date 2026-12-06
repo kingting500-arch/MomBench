@@ -17,6 +17,14 @@ import { ensureMeds, refreshMedsFromServer } from '../offline/medSearch';
 import { onSyncEvent, setBaseSeq, startSync } from '../offline/sync';
 import { addDays, computeGestation, todayISO } from '../lib/gestation';
 import { localeMeta, nextLocale, pick, resolveInitialLocale, type Locale } from '../i18n';
+import {
+  loadContentPack,
+  localizeDirective,
+  localizeMilestone,
+  localizeWeekGuide,
+  setActiveContentPack,
+  type ContentPack,
+} from '../i18n/contentPack';
 
 export type View = 'mom' | 'dad';
 export type Tab = 'today' | 'diet' | 'health' | 'toolbox';
@@ -49,6 +57,7 @@ interface Ctx {
   locale: Locale;
   setLocale: (l: Locale) => void;
   cycleLocale: () => void;
+  contentPack: ContentPack | null;
   captureOpen: CaptureIntent | null;
   openCapture: (i?: CaptureIntent) => void;
   closeCapture: () => void;
@@ -111,6 +120,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [tab, setTabState] = useState<Tab>(() => (sessionStorage.getItem('mb.tab') as Tab) || 'today');
   const [nightPref, setNightPref] = useState<NightPref>(() => (localStorage.getItem('mb.night') as NightPref) || 'auto');
   const [locale, setLocaleState] = useState<Locale>(() => resolveInitialLocale());
+  const [contentPack, setContentPack] = useState<ContentPack | null>(null);
   const [clockTick, setClockTick] = useState(0);
   const [captureOpen, setCaptureOpen] = useState<CaptureIntent | null>(null);
   const [urgent, setUrgent] = useState<Ctx['urgent']>(null);
@@ -124,11 +134,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const profile = boot?.profile ?? localProfile ?? defaultProfile();
   const [bundledGuide, setBundledGuide] = useState<GestationWeekGuide | null>(null);
-  const gestation = useMemo(
+  const rawGestation = useMemo(
     () => computeGestation(profile, boot?.currentGestation?.weekGuide ?? bundledGuide),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [profile.eddDate, profile.lmpDate, boot?.currentGestation?.weekGuide, bundledGuide, clockTick],
   );
+  const gestation = useMemo(
+    () => ({
+      ...rawGestation,
+      weekGuide: localizeWeekGuide(rawGestation.weekGuide, contentPack),
+    }),
+    [rawGestation, contentPack],
+  );
+  const localizedBoot = useMemo(() => {
+    if (!boot || !contentPack) return boot;
+    return {
+      ...boot,
+      todaySummary: boot.todaySummary
+        ? {
+            ...boot.todaySummary,
+            nextMilestone: boot.todaySummary.nextMilestone
+              ? localizeMilestone(boot.todaySummary.nextMilestone, contentPack)
+              : boot.todaySummary.nextMilestone,
+          }
+        : boot.todaySummary,
+      activeDirectives: boot.activeDirectives
+        ? boot.activeDirectives.map((d) => localizeDirective(d, contentPack))
+        : boot.activeDirectives,
+    };
+  }, [boot, contentPack]);
 
   // Offline-first: if the server's week guide isn't available (or is for another week), use the bundled authoritative one.
   useEffect(() => {
@@ -158,6 +192,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const meta = localeMeta(locale);
     document.documentElement.lang = meta.htmlLang;
     document.title = meta.docTitle;
+    if (locale === 'zh-CN') {
+      setContentPack(null);
+      setActiveContentPack(null);
+      return;
+    }
+    let alive = true;
+    void loadContentPack(locale).then((pack) => {
+      if (!alive) return;
+      setContentPack(pack);
+      setActiveContentPack(pack);
+    });
+    return () => {
+      alive = false;
+    };
   }, [locale]);
 
   useEffect(() => {
@@ -357,7 +405,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value: Ctx = {
-    boot,
+    boot: localizedBoot,
     profile,
     gestation,
     online,
@@ -372,6 +420,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     locale,
     setLocale,
     cycleLocale,
+    contentPack,
     captureOpen,
     openCapture: (i) => setCaptureOpen(i ?? {}),
     closeCapture: () => setCaptureOpen(null),

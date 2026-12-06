@@ -11,7 +11,7 @@ import type {
 import { api, sendOrQueue, uuid } from '../api/client';
 import { useApp } from '../state/store';
 import { localeMeta, pick } from '../i18n';
-import { checkRedFlagsLocal, SYMPTOM_CHIPS } from '../lib/redflags';
+import { checkRedFlagsLocal, getSymptomChips } from '../lib/redflags';
 import { fileToResizedDataUrl } from '../lib/image';
 import { Md } from '../lib/md';
 import { Sheet } from '../design-system/components';
@@ -19,7 +19,7 @@ import { IconCamera, IconImage, IconLink, IconMic, IconSend, IconClose } from '.
 import { UrgentCard } from '../widgets/UrgentCard';
 import { ScanResult, ScannerSheet } from '../widgets/Scanner';
 import { CompanionChatSheet } from '../widgets/CompanionChat';
-import { DIMS } from '../widgets/NourishRing';
+import { dimLabel, DIMS } from '../widgets/NourishRing';
 
 const ROUTE_TEXT: Record<string, [string, string, string, string]> = {
   diet_scan: ['🍽️', '已送去「能不能吃」扫雷', 'Sent to Food Safety Scanner', '已送去「食唔食得」掃雷'],
@@ -164,9 +164,9 @@ export function CaptureSheet() {
   // < 1ms local red-flag check on every keystroke
   useEffect(() => {
     if (!open) return;
-    const a = checkRedFlagsLocal(text, gestation.weeks);
+    const a = checkRedFlagsLocal(text, gestation.weeks, locale);
     setAlert(a);
-  }, [open, text, gestation.weeks]);
+  }, [open, text, gestation.weeks, locale]);
 
   // server confirmation (debounced) — catches anything the local rules miss
   useEffect(() => {
@@ -409,7 +409,7 @@ export function CaptureSheet() {
                   <div className="row wrap" style={{ gap: 6 }}>
                     {DIMS.filter((d) => Number(mealObj[d.key] ?? 0) > 0.05).map((d) => (
                       <span key={d.key} className="tag">
-                        ✨ {d.label}
+                        ✨ {dimLabel(d, locale)}
                       </span>
                     ))}
                   </div>
@@ -564,7 +564,7 @@ export function CaptureSheet() {
                   {pick(locale, '点一下记录此刻感受', 'Tap to log how you feel right now', '撳一下記錄此刻感受')}
                 </div>
                 <div className="row wrap" style={{ gap: 8 }}>
-                  {SYMPTOM_CHIPS.map((c) => (
+                  {getSymptomChips(locale).map((c) => (
                     <button key={c.label} className={`chip ${c.danger ? 'danger-chip' : ''}`} onClick={() => setText(c.text)}>
                       {c.label}
                     </button>

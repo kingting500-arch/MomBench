@@ -16,12 +16,18 @@ const CAT_EMOJI: Record<string, string> = {
 };
 export const catEmoji = (c?: string) => (c && CAT_EMOJI[c]) || '🍽️';
 
-const GI_TEXT: Record<string, string> = { low: '低 GI', medium: '中 GI', high: '高 GI' };
-const HG_TEXT: Record<string, [string, string]> = {
-  low: ['低汞', 'sage'],
-  medium: ['中汞 · 每周≤1次', 'amber'],
-  high_avoid: ['高汞 · 孕期避免', 'coral'],
-};
+function getGiText(gi: string, locale: 'zh-CN' | 'en' | 'zh-HK'): string {
+  if (gi === 'low') return pick(locale, '低 GI', 'Low GI', '低 GI');
+  if (gi === 'medium') return pick(locale, '中 GI', 'Med GI', '中 GI');
+  return pick(locale, '高 GI', 'High GI', '高 GI');
+}
+
+function getHgText(hg: string, locale: 'zh-CN' | 'en' | 'zh-HK'): [string, string] | null {
+  if (hg === 'low') return [pick(locale, '低汞', 'Low Mercury', '低汞'), 'sage'];
+  if (hg === 'medium') return [pick(locale, '中汞 · 每周≤1次', 'Moderate Mercury · ≤1×/wk', '中汞 · 每週≤1次'), 'amber'];
+  if (hg === 'high_avoid') return [pick(locale, '高汞 · 孕期避免', 'High Mercury · Avoid', '高汞 · 孕期嚴禁'), 'coral'];
+  return null;
+}
 
 export function FoodRow({ item, onOpen }: { item: FoodSafetyItem; onOpen: (f: FoodSafetyItem) => void }) {
   const { locale } = useApp();
@@ -37,7 +43,7 @@ export function FoodRow({ item, onOpen }: { item: FoodSafetyItem; onOpen: (f: Fo
             </span>
           )}
         </span>
-        <span className="food-verdict">{item.oneLineVerdict}</span>
+        <span className="food-verdict">{item.oneLineVerdict.replace(/\*\*/g, '')}</span>
       </span>
       <Level level={item.pregnancyLevel} text={foodLevelText(locale, item.pregnancyLevel)} />
     </button>
@@ -63,7 +69,7 @@ export function FoodDetailSheet({ item, onClose }: { item: FoodSafetyItem | null
     const kw = a.title.replace(/过敏|不耐受|对|禁食/g, '').split(/[、,，\s/]+/).filter((x) => x.length >= 1);
     return kw.some((k) => k && hay.includes(k));
   });
-  const hg = HG_TEXT[item.mercuryRisk];
+  const hg = getHgText(item.mercuryRisk, locale);
 
   return (
     <Sheet open onClose={onClose} title={item.canonicalName} icon={catEmoji(item.category)} labelledBy="food-title">
@@ -79,10 +85,12 @@ export function FoodDetailSheet({ item, onClose }: { item: FoodSafetyItem | null
               `孕期${foodLevelText(locale, item.pregnancyLevel)}`,
             )}
           />
-          <p className="verdict-line">{item.oneLineVerdict}</p>
+          <div className="verdict-line">
+            <Md text={item.oneLineVerdict} />
+          </div>
           <div className="row wrap" style={{ gap: 6 }}>
             <span className="tag">{foodCatLabel(locale, item.category)}</span>
-            {item.giLevel && (profile.gdmControlMode || item.giLevel === 'high') && <span className={`tag ${item.giLevel === 'high' ? 'amber' : 'sage'}`}>{GI_TEXT[item.giLevel]}{item.giValue ? ` · ${item.giValue}` : ''}</span>}
+            {item.giLevel && (profile.gdmControlMode || item.giLevel === 'high') && <span className={`tag ${item.giLevel === 'high' ? 'amber' : 'sage'}`}>{getGiText(item.giLevel, locale)}{item.giValue ? ` · ${item.giValue}` : ''}</span>}
             {item.category === '水产海鲜' && hg && <span className={`tag ${hg[1]}`}>{hg[0]}</span>}
             {item.keyNutrients?.slice(0, 4).map((n) => (
               <span key={n} className="tag peach">

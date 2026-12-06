@@ -24,20 +24,24 @@ function getFoodLevels(locale: Locale): Array<{ v: TrafficLightLevel | 'all'; la
   ];
 }
 function getHotFoods(locale: Locale): Array<{ label: string; query: string }> {
-  return [
-    { label: pick(locale, '三文鱼', 'Salmon', '三文魚'), query: '三文鱼' },
-    { label: pick(locale, '螃蟹', 'Crab', '螃蟹'), query: '螃蟹' },
-    { label: pick(locale, '奶茶', 'Milk Tea', '奶茶'), query: '奶茶' },
-    { label: pick(locale, '咖啡', 'Coffee', '咖啡'), query: '咖啡' },
-    { label: pick(locale, '西瓜', 'Watermelon', '西瓜'), query: '西瓜' },
-    { label: pick(locale, '溏心蛋', 'Soft Egg', '溏心蛋'), query: '溏心蛋' },
-    { label: pick(locale, '榴莲', 'Durian', '榴槤'), query: '榴莲' },
-    { label: pick(locale, '火锅', 'Hotpot', '打邊爐'), query: '火锅' },
-    { label: pick(locale, '小龙虾', 'Crayfish', '小龍蝦'), query: '小龙虾' },
-    { label: pick(locale, '荔枝', 'Lychee', '荔枝'), query: '荔枝' },
-    { label: pick(locale, '酸奶', 'Yogurt', '乳酪'), query: '酸奶' },
-    { label: pick(locale, '羊肉', 'Lamb', '羊肉'), query: '羊肉' },
+  const list: Array<[string, string, string]> = [
+    ['三文鱼', 'Salmon', '三文魚'],
+    ['螃蟹', 'Crab', '螃蟹'],
+    ['奶茶', 'Milk Tea', '奶茶'],
+    ['咖啡', 'Coffee', '咖啡'],
+    ['西瓜', 'Watermelon', '西瓜'],
+    ['溏心蛋', 'Soft Egg', '溏心蛋'],
+    ['榴莲', 'Durian', '榴槤'],
+    ['火锅', 'Hotpot', '打邊爐'],
+    ['小龙虾', 'Crayfish', '小龍蝦'],
+    ['荔枝', 'Lychee', '荔枝'],
+    ['酸奶', 'Yogurt', '乳酪'],
+    ['羊肉', 'Lamb', '羊肉'],
   ];
+  return list.map(([cn, en, hk]) => {
+    const label = pick(locale, cn, en, hk);
+    return { label, query: label };
+  });
 }
 
 function getMedKinds(locale: Locale): Array<{ v: MedSkincareKind | 'all'; label: string }> {
@@ -58,16 +62,20 @@ function getMedLevels(locale: Locale): Array<{ v: TrafficLightLevel | 'all'; lab
   ];
 }
 function getMedHot(locale: Locale): Array<{ label: string; query: string }> {
-  return [
-    { label: pick(locale, '对乙酰氨基酚', 'Acetaminophen', '撲熱息痛'), query: '对乙酰氨基酚' },
-    { label: pick(locale, '布洛芬', 'Ibuprofen', '布洛芬'), query: '布洛芬' },
-    { label: pick(locale, '视黄醇/A醇', 'Retinol', '視黃醇/A醇'), query: '视黄醇/A醇' },
-    { label: pick(locale, '水杨酸', 'Salicylic Acid', '水楊酸'), query: '水杨酸' },
-    { label: pick(locale, '烟酰胺', 'Niacinamide', '煙酰胺'), query: '烟酰胺' },
-    { label: pick(locale, '乳果糖', 'Lactulose', '乳果糖'), query: '乳果糖' },
-    { label: pick(locale, '头孢', 'Cephalosporin', '頭孢'), query: '头孢' },
-    { label: pick(locale, '防晒霜', 'Sunscreen', '防曬霜'), query: '防晒霜' },
+  const list: Array<[string, string, string]> = [
+    ['对乙酰氨基酚', 'Acetaminophen', '撲熱息痛'],
+    ['布洛芬', 'Ibuprofen', '布洛芬'],
+    ['视黄醇/A醇', 'Retinol', '視黃醇'],
+    ['水杨酸', 'Salicylic Acid', '水楊酸'],
+    ['烟酰胺', 'Niacinamide', '煙酰胺'],
+    ['乳果糖', 'Lactulose', '乳果糖'],
+    ['头孢', 'Cephalosporin', '頭孢'],
+    ['防晒霜', 'Sunscreen', '防曬霜'],
   ];
+  return list.map(([cn, en, hk]) => {
+    const label = pick(locale, cn, en, hk);
+    return { label, query: label };
+  });
 }
 
 export default function DietPage() {

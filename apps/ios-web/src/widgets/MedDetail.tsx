@@ -25,36 +25,37 @@ const MED_CAT_EMOJI: Record<string, string> = {
 export const medCatEmoji = (category?: string, kind?: string) =>
   (category && MED_CAT_EMOJI[category]) || (kind === 'skincare' ? '🧴' : '💊');
 
-const HALE_LABEL: Record<HaleLactationCode, { label: string; cls: string }> = {
-  L1: { label: 'L1 · 哺乳最安全', cls: 'sage' },
-  L2: { label: 'L2 · 哺乳较安全', cls: 'sage' },
-  L3: { label: 'L3 · 哺乳中等安全', cls: 'amber' },
-  L4: { label: 'L4 · 哺乳可能有害', cls: 'coral' },
-  L5: { label: 'L5 · 哺乳严禁使用', cls: 'coral' },
-};
+function getHaleLabel(code: HaleLactationCode, locale: 'zh-CN' | 'en' | 'zh-HK'): { label: string; cls: string } {
+  const map: Record<HaleLactationCode, { text: [string, string, string]; cls: string }> = {
+    L1: { text: ['L1 · 哺乳最安全', 'L1 · Safest in Lactation', 'L1 · 哺乳最安全'], cls: 'sage' },
+    L2: { text: ['L2 · 哺乳较安全', 'L2 · Safer in Lactation', 'L2 · 哺乳較安全'], cls: 'sage' },
+    L3: { text: ['L3 · 哺乳中等安全', 'L3 · Moderately Safe', 'L3 · 哺乳中等安全'], cls: 'amber' },
+    L4: { text: ['L4 · 哺乳可能有害', 'L4 · Possibly Hazardous', 'L4 · 哺乳可能有害'], cls: 'coral' },
+    L5: { text: ['L5 · 哺乳严禁使用', 'L5 · Contraindicated', 'L5 · 哺乳嚴禁使用'], cls: 'coral' },
+  };
+  const e = map[code];
+  return { label: pick(locale, e.text[0], e.text[1], e.text[2]), cls: e.cls };
+}
 
 export function MedRow({ item, onOpen }: { item: MedSkincareItem; onOpen: (m: MedSkincareItem) => void }) {
   const { locale } = useApp();
   const trimesterDiffers = item.t1Level !== item.t2Level || item.t2Level !== item.t3Level;
+  const showGeneric =
+    Boolean(item.englishGenericName) &&
+    !item.canonicalName.toLowerCase().includes(item.englishGenericName!.toLowerCase());
   return (
     <button className={`food-row lvl-${item.pregnancyLevel}`} onClick={() => onOpen(item)}>
       <span className="food-emoji">{medCatEmoji(item.category, item.kind)}</span>
       <span className="grow">
         <span className="food-name">
-          {locale === 'en' && item.englishGenericName ? item.englishGenericName : item.canonicalName}
-          {locale === 'en' ? (
+          {item.canonicalName}
+          {showGeneric && (
             <span className="tiny faint" style={{ fontWeight: 500, marginLeft: 6 }}>
-              {item.canonicalName}
+              {item.englishGenericName}
             </span>
-          ) : (
-            item.englishGenericName && (
-              <span className="tiny faint" style={{ fontWeight: 500, marginLeft: 6 }}>
-                {item.englishGenericName}
-              </span>
-            )
           )}
         </span>
-        <span className="food-verdict">{item.oneLineVerdict}</span>
+        <span className="food-verdict">{item.oneLineVerdict.replace(/\*\*/g, '')}</span>
         {trimesterDiffers && (
           <span className="med-tri-mini" aria-label={pick(locale, '分孕周风险差异', 'Trimester risk split', '分孕週風險差異')}>
             <span className={`med-tri-pill lvl-${item.t1Level}`}>T1 {medLevelText(locale, item.t1Level)}</span>
@@ -83,8 +84,11 @@ function TrimesterBadge({ label, level }: { label: string; level: TrafficLightLe
 export function MedDetailSheet({ item, onClose }: { item: MedSkincareItem | null; onClose: () => void }) {
   const { locale } = useApp();
   if (!item) return <Sheet open={false} onClose={onClose}>{null}</Sheet>;
-  const hale = item.haleCategory ? HALE_LABEL[item.haleCategory] : null;
-  const title = locale === 'en' && item.englishGenericName ? `${item.englishGenericName} (${item.canonicalName})` : item.canonicalName;
+  const hale = item.haleCategory ? getHaleLabel(item.haleCategory, locale) : null;
+  const showGeneric =
+    Boolean(item.englishGenericName) &&
+    !item.canonicalName.toLowerCase().includes(item.englishGenericName!.toLowerCase());
+  const title = showGeneric ? `${item.canonicalName} (${item.englishGenericName})` : item.canonicalName;
 
   return (
     <Sheet open onClose={onClose} title={title} icon={medCatEmoji(item.category, item.kind)} labelledBy="med-title">

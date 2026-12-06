@@ -6,7 +6,7 @@ import { pick } from '../i18n';
 import { fileToResizedDataUrl } from '../lib/image';
 import { copyText } from '../lib/ux';
 import { Md } from '../lib/md';
-import { localScan, TAKEOUT_NOTE } from '../lib/ingredientCheck';
+import { getTakeoutNote, localScan } from '../lib/ingredientCheck';
 import { Level, Seg, Sheet } from '../design-system/components';
 import { IconCamera, IconCopy, IconImage } from '../design-system/icons';
 
@@ -40,17 +40,17 @@ const TYPES: Array<{ value: ScanType; label: [string, string, string]; hint: [st
   },
 ];
 
-function resolveEngineBadge(modelUsed?: string): { cls: string; text: string } | null {
+function resolveEngineBadge(locale: 'zh-CN' | 'en' | 'zh-HK', modelUsed?: string): { cls: string; text: string } | null {
   const m = (modelUsed ?? '').trim().toLowerCase();
   if (!m) return null;
-  if (m === 'local') return { cls: '', text: '🌿 本地离线字典初筛' };
+  if (m === 'local') return { cls: '', text: pick(locale, '🌿 本地离线字典初筛', '🌿 Offline Local Check', '🌿 本地離線字典初篩') };
   if (m.includes('rapidocr') || (m.includes('ocr') && m.includes('flash'))) {
-    return { cls: 'sage', text: '⚡ 本地OCR + 极速闪判' };
+    return { cls: 'sage', text: pick(locale, '⚡ 本地OCR + 极速闪判', '⚡ Local OCR + Fast AI', '⚡ 本地 OCR + 極速閃判') };
   }
   if (m.includes('deepseek-flash') || m.includes('nutrition_text')) {
-    return { cls: 'sage', text: '⚡ DeepSeek 极速判读' };
+    return { cls: 'sage', text: pick(locale, '⚡ DeepSeek 极速判读', '⚡ Fast AI Verdict', '⚡ 極速 AI 判讀') };
   }
-  return { cls: 'peach', text: '🔍 多模态视觉深扫' };
+  return { cls: 'peach', text: pick(locale, '🔍 多模态视觉深扫', '🔍 Multimodal Vision Scan', '🔍 多模態視覺深掃') };
 }
 
 export function ScanResult({
@@ -63,9 +63,9 @@ export function ScanResult({
   onCopy?: (t: string) => void;
 }) {
   const { toast, locale } = useApp();
-  const note = scan.takeoutNoteSuggestion || (scan.scanType !== 'package_label' ? TAKEOUT_NOTE : null);
+  const note = scan.takeoutNoteSuggestion || (scan.scanType !== 'package_label' ? getTakeoutNote(locale) : null);
   const effectiveModel = modelUsed ?? (scan as IngredientScan & { modelUsed?: string }).modelUsed;
-  const engineBadge = resolveEngineBadge(effectiveModel);
+  const engineBadge = resolveEngineBadge(locale, effectiveModel);
 
   return (
     <div className="stack scan-result">

@@ -1,5 +1,26 @@
 import type { FlaggedIngredient, IngredientScan, MedicalDirective, ScanType, TrafficLightLevel } from '@mombench/shared-contract';
+import { pick, type Locale } from '../i18n';
 import { searchFoods } from '../offline/foodSearch';
+
+function curLoc(locale?: Locale): Locale {
+  if (locale) return locale;
+  if (typeof document !== 'undefined') {
+    const l = document.documentElement.lang;
+    if (l === 'en' || l.startsWith('en-')) return 'en';
+    if (l === 'zh-HK') return 'zh-HK';
+  }
+  return 'zh-CN';
+}
+
+export function getTakeoutNote(locale?: Locale): string {
+  const loc = curLoc(locale);
+  return pick(
+    loc,
+    '孕妇餐：请务必彻底全熟，少盐少油，不放料酒、生腌和桂皮八角等重香料，不要生鸡蛋蘸料，谢谢！',
+    'Pregnancy meal note: Please cook all meat, seafood, and eggs thoroughly well-done (no runny yolks), light salt/oil, no cooking wine or raw marinated garnishes. Thank you!',
+    '孕婦餐備註：請務必徹底全熟，少鹽少油，唔好落料酒、生醃、桂皮八角等濃烈香料，唔要生蛋蘸汁，唔該晒！',
+  );
+}
 
 /** Deterministic offline ingredient-label pre-screen (used when the LAN AI is unreachable). */
 const RULES: Array<{ re: RegExp; name: string; level: TrafficLightLevel; category: FlaggedIngredient['category']; reason: string; alt?: string }> = [
@@ -42,15 +63,16 @@ export function localScan(text: string, scanType: ScanType, directives: MedicalD
     }
   }
 
+  const loc = curLoc();
   const overall: TrafficLightLevel = flagged.some((f) => f.level === 'red') ? 'red' : flagged.some((f) => f.level === 'yellow') ? 'yellow' : 'green';
   const verdict =
     overall === 'red'
-      ? '发现孕期需要避开的成分，建议换一款 / 换一道'
+      ? pick(loc, '发现孕期需要避开的成分，建议换一款 / 换一道', 'Pregnancy-restricted ingredient detected — choose a safer alternative', '發現孕期需要避開嘅成分，建議換另一款／另一道')
       : overall === 'yellow'
-        ? '可以吃，但注意份量与频率'
+        ? pick(loc, '可以吃，但注意份量与频率', 'Safe in moderation — mind portion & frequency', '可以食，但留意份量同頻率')
         : t.trim()
-          ? '本地字典没发现明显风险成分，可以安心'
-          : '离家中：已记下，回家连上 Wi-Fi 后可补跑 AI 扫雷';
+          ? pick(loc, '本地字典没发现明显风险成分，可以安心', 'No obvious risk flags found in local dictionary', '本地字典未發現明顯風險成分，可以安心')
+          : pick(loc, '离家中：已记下，回家连上 Wi-Fi 后可补跑 AI 扫雷', 'Offline — saved locally; reconnect to home Wi-Fi for full AI scan', '離線中：已記低，返屋企連 Wi-Fi 可補跑 AI 掃雷');
   return {
     id: `local-${Date.now()}`,
     clientUuid: '',
@@ -58,8 +80,13 @@ export function localScan(text: string, scanType: ScanType, directives: MedicalD
     overallLevel: overall,
     oneLineVerdict: verdict,
     flaggedIngredients: flagged.filter((f) => f.level !== 'green' || f.category === 'sweetener'),
-    aiAdviceMd: '本结果由**手机本地离线字典**初筛（未调用 AI）。回到家庭 Wi-Fi 后可重新拍照，获得更完整的 AI 扫雷与搭配建议。',
-    takeoutNoteSuggestion: scanType !== 'package_label' ? TAKEOUT_NOTE : null,
+    aiAdviceMd: pick(
+      loc,
+      '本结果由**手机本地离线字典**初筛（未调用 AI）。回到家庭 Wi-Fi 后可重新拍照，获得更完整的 AI 扫雷与搭配建议。',
+      'Pre-screened by the **offline local dictionary** (no AI called). Reconnect to home Wi-Fi for a full AI label & dish review.',
+      '此結果由**手機本地離線字典**初篩（未呼叫 AI）。返屋企連上 Wi-Fi 後可再影相，獲得更完整嘅 AI 掃雷與配搭建議。',
+    ),
+    takeoutNoteSuggestion: scanType !== 'package_label' ? getTakeoutNote(loc) : null,
     createdAt: new Date().toISOString(),
   };
 }

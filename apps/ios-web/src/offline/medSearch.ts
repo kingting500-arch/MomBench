@@ -8,6 +8,7 @@ import type {
 } from '@mombench/shared-contract';
 import { api } from '../api/client';
 import { normalizeCrossLangQuery } from '../i18n';
+import { getActiveContentPack, localizeMed, onContentPackChanged } from '../i18n/contentPack';
 import { kvGet, kvSet } from './db';
 
 export interface IndexedMed {
@@ -19,6 +20,7 @@ export interface IndexedMed {
   metaHay: string;
 }
 
+let rawItems: MedSkincareItem[] = [];
 let index: IndexedMed[] = [];
 let ready: Promise<void> | null = null;
 let source: 'idb' | 'server' | 'bundled' | 'none' = 'none';
@@ -76,26 +78,39 @@ function tokenize(s?: string): string[] {
 }
 
 function build(items: MedSkincareItem[]) {
-  index = items
+  rawItems = items;
+  rebuildIndex();
+}
+
+function rebuildIndex() {
+  const pack = getActiveContentPack();
+  index = rawItems
     .filter((i) => i && i.canonicalName)
-    .map((item) => {
+    .map((orig) => {
+      const item = localizeMed(orig, pack);
       const tokens = new Set<string>();
       const add = (s?: string) => {
         for (const t of tokenize(s)) tokens.add(t);
       };
       add(item.canonicalName);
+      add(orig.canonicalName);
       add(item.englishGenericName);
-      add(item.aliasesPinyin);
+      add(orig.aliasesPinyin);
       (item.aliases || []).forEach(add);
+      (orig.aliases || []).forEach(add);
       const name = item.canonicalName.toLowerCase();
       const english = (item.englishGenericName || '').toLowerCase();
       const tk = [...tokens];
-      const hay = [name, english, ...tk].filter(Boolean).join(' ');
+      const hay = [name, orig.canonicalName.toLowerCase(), english, ...tk].filter(Boolean).join(' ');
       const metaHay = `${item.category} ${item.oneLineVerdict}`.toLowerCase();
       return { item, name, english, tokens: tk, hay, metaHay };
     });
   subs.forEach((f) => f());
 }
+
+onContentPackChanged(() => {
+  if (rawItems.length) rebuildIndex();
+});
 
 export function onMedsChanged(fn: () => void): () => void {
   subs.add(fn);
@@ -201,12 +216,22 @@ export function searchMeds({ q, kind = 'all', category, level = 'all', limit = 8
   ms: number;
 } {
   const t0 = performance.now();
-  const rawQ = normalizeCrossLangQuery(q).toLowerCase();
-  const compactQ = rawQ.replace(/\s+/g, '');
-  // Support slash-combined hot queries like "视黄醇/A醇" cleanly
-  const subQueries = rawQ.includes('/')
-    ? [compactQ, ...rawQ.split('/').map((s) => s.trim().replace(/\s+/g, '')).filter(Boolean)]
-    : [compactQ];
+  const origRaw = q.trim().toLowerCase();
+  const mappedRaw = normalizeCrossLangQuery(q).toLowerCase();
+  const rawList = [...new Set([origRaw, mappedRaw].filter(Boolean))];
+  const subQueries: string[] = [];
+  for (const rq of rawList) {
+    const compact = rq.replace(/\s+/g, '');
+    if (compact) subQueries.push(compact);
+    if (rq.includes('/')) {
+      rq.split('/')
+        .map((s) => s.trim().replace(/\s+/g, ''))
+        .filter(Boolean)
+        .forEach((p) => subQueries.push(p));
+    }
+  }
+  const uniqSubQueries = [...new Set(subQueries)];
+  const compactQ = uniqSubQueries[0] ?? '';
 
   const out: { s: number; it: IndexedMed }[] = [];
   for (const it of index) {
@@ -215,10 +240,10 @@ export function searchMeds({ q, kind = 'all', category, level = 'all', limit = 8
     if (level && level !== 'all' && it.item.pregnancyLevel !== level) continue;
 
     let s = 0;
-    if (!compactQ) {
+    if (!uniqSubQueries.length) {
       s = 1;
     } else {
-      for (const sq of subQueries) {
+      for (const sq of uniqSubQueries) {
         const sc = scoreSingle(it, sq);
         if (sc > s) s = sc;
       }
